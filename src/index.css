@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bifrost-canvas: #FFFFFF;
+  --bifrost-surface: #F8FAFC;
+  --bifrost-border: #E2E8F0;
+  --bifrost-ink: #0F172A;
+  --bifrost-ink-secondary: #475569;
+  --bifrost-emerald: #059669;
+  --bifrost-cyan: #0284C7;
+  --bifrost-amber: #D97706;
+  --bifrost-crimson: #DC2626;
+  --bifrost-spectral: linear-gradient(135deg, #059669 0%, #0284C7 52%, #F59E0B 100%);
+  font-size: 16px;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bifrost-canvas);
+    color: var(--bifrost-ink);
+    font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+.bifrost-spectral-bar {
+  background: var(--bifrost-spectral);
+}
+
+.bifrost-gradient-border {
+  position: relative;
+  background: #FFFFFF;
+  z-index: 0;
+}
+
+.bifrost-gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: var(--bifrost-spectral);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: -1;
+}
