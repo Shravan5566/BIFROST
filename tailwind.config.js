@@ -20,7 +20,8 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
-        display: ['Plus Jakarta Sans', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
+        display: ['Bricolage Grotesque', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
+        serif: ['DM Serif Display', 'Georgia', 'serif'],
         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
         devanagari: ['Noto Sans Devanagari', 'Inter', 'sans-serif'],
       },

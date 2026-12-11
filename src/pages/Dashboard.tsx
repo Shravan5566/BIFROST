@@ -69,14 +69,14 @@ export function Dashboard() {
 
   const [eventMeta, setEventMeta] = useState<DisasterEventMeta>({
     type: 'Flood',
-    title: 'Solapur Sina River Floods',
+    title: 'Sina River Floods',
     startDate: '2025-09-13',
     endDate: '2025-09-28',
-    location: 'Solapur District, Maharashtra',
+    location: 'Maharashtra Flood Corridor',
   });
   const [eventModalOpen, setEventModalOpen] = useState(false);
   const [draftType, setDraftType] = useState<'Flood' | 'Fire'>('Flood');
-  const [draftLocation, setDraftLocation] = useState('Madha & Mohol Talukas, Solapur');
+  const [draftLocation, setDraftLocation] = useState('Madha & Mohol Talukas');
   const [draftStart, setDraftStart] = useState('2025-09-13');
   const [draftEnd, setDraftEnd] = useState('2025-09-28');
 
@@ -202,7 +202,7 @@ export function Dashboard() {
             <div className="mt-2 font-display text-3xl font-extrabold text-[#0F172A]">
               <CountUp to={totalClaims} />
             </div>
-            <p className="mt-1 text-xs text-[#475569]">Solapur Sina synthetic cohort</p>
+            <p className="mt-1 text-xs text-[#475569]">Sina River synthetic cohort</p>
           </div>
         </SpotlightCard>
 

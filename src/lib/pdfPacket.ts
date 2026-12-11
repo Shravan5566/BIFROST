@@ -25,7 +25,7 @@ export async function generateSealedPdfPacket(
   const packetPayload = {
     claimId: claim.id,
     version: 'v1.0-FH3',
-    event: 'Solapur Sina River Floods (13-28 Sep 2025)',
+    event: 'Sina River Floods (13-28 Sep 2025)',
     score: claim.scoreResult.score,
     band: claim.scoreResult.band,
     sarWaterSharePct: claim.sarWaterSharePct,
@@ -83,7 +83,7 @@ export async function generateSealedPdfPacket(
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
   doc.text(
-    `Event: Solapur Sina River Floods (13-28 Sep 2025)   |   Completeness: ${claim.scoreResult.score}%`,
+    `Event: Sina River Floods (13-28 Sep 2025)   |   Completeness: ${claim.scoreResult.score}%`,
     18,
     52
   );

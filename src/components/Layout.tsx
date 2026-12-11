@@ -2,6 +2,7 @@ import React from 'react';
 import { BarChart3, Play, ShieldAlert } from 'lucide-react';
 import { useApp, type AppRoute } from '../context/AppContext';
 import { BifrostLogo } from './ui/BifrostLogo';
+import { RevealText } from './ui/reveal-text';
 
 const NAV_TABS: { id: AppRoute; en: string; mr: string }[] = [
   { id: 'overview', en: 'Overview', mr: 'आढावा' },
@@ -33,8 +34,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <div className="min-h-[32px] bg-[#0F172A] text-white px-4 sm:px-6 py-1 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tracking-wide">
         <span className="truncate">
           {language === 'en'
-            ? 'GOVTECH DECISION-SUPPORT PROTOTYPE • SOLAPUR SINA RIVER DEMO (SYNTHETIC DATA)'
-            : 'शासन निर्णय-सहाय्य प्रणाली • सोलापूर सीना नदी प्रात्यक्षिक (कृत्रिम डेटा)'}
+            ? 'GOVTECH DECISION-SUPPORT PROTOTYPE • SINA RIVER FLOOD RESPONSE (SYNTHETIC DATA)'
+            : 'शासन निर्णय-सहाय्य प्रणाली • सीना नदी पूर प्रतिसाद (कृत्रिम डेटा)'}
         </span>
 
         <div className="flex items-center gap-3 shrink-0">
@@ -193,6 +194,32 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Main Content */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">{children}</main>
+
+      {/* Clean GovTech Footer with Interactive RevealText */}
+      <footer className="mt-10 border-t border-[#E2E8F0] bg-[#F8FAFC]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col items-center text-center gap-4">
+          <RevealText
+            text="BIFROST"
+            textColor="text-[#0F172A]"
+            overlayColor="spectral"
+            fontSize="text-5xl sm:text-7xl md:text-8xl"
+            letterDelay={0.08}
+            overlayDelay={0.05}
+            overlayDuration={0.45}
+            springDuration={600}
+          />
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-mono text-[#475569]">
+            <span>INCURSION 2027 • TRACK 3 FH-3</span>
+            <span className="hidden sm:inline">•</span>
+            <span>SINA RIVER FLOOD RESPONSE • SYNTHETIC DEMO</span>
+            <span className="hidden sm:inline">•</span>
+            <span className="text-[#0284C7] font-semibold">
+              Hover letters to reveal Earth imagery
+            </span>
+          </div>
+        </div>
+        <div className="h-[3px] w-full bifrost-spectral-bar" />
+      </footer>
     </div>
   );
 }

@@ -386,7 +386,7 @@ export function VolunteerIntake() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-display font-bold text-base text-[#0F172A]">
-                Step 2: Click 4+ Points to Draw Farm Parcel (Solapur)
+                Step 2: Click 4+ Points to Draw Farm Parcel
               </h2>
               <p className="text-xs text-[#475569]">
                 Click corners on the map or use the 1-click demo helper.

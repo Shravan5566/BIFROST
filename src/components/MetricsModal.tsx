@@ -19,7 +19,7 @@ export function MetricsModal() {
                 Baseline Metrics &amp; Methodology
               </h2>
               <p className="text-xs font-mono text-[#475569]">
-                Pilot Synthetic Benchmark (n=5 synthetic claims, Solapur Demo — witness waiting time excluded)
+                Pilot Synthetic Benchmark (n=5 synthetic claims — witness waiting time excluded)
               </p>
             </div>
           </div>

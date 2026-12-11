@@ -152,7 +152,7 @@ export function ClaimWorkbench() {
                   Geospatial Parcel &amp; Satellite Split-Scan
                 </h2>
                 <p className="text-[11px] text-[#475569]">
-                  Solapur Sina River corridor • Sentinel-1 VV (-16 dB) &amp; Sentinel-2 L2A
+                  Sina River corridor • Sentinel-1 VV (-16 dB) &amp; Sentinel-2 L2A
                 </p>
               </div>
               <span className="font-mono text-[11px] px-2.5 py-1 rounded-md bg-sky-50 border border-sky-200 text-[#0284C7] font-semibold">

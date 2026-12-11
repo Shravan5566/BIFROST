@@ -50,6 +50,8 @@ export interface GlassCubeProps extends Omit<React.HTMLAttributes<HTMLDivElement
   wheelZoom?: boolean
   /** The light studio (default), the dark "dusk" one, or "auto" to follow the page's light or dark theme. */
   theme?: "light" | "dark" | "auto"
+  /** Render only the floating 3D glass cube on a pure #FFFFFF background (no pedestal or floor). */
+  cubeOnly?: boolean
 }
 
 /* ------------------------------------------------------------------------------------------------------------------ */
@@ -333,6 +335,7 @@ uniform vec3 uHalo;
 uniform vec3 uGlass;
 uniform float uShadow;
 uniform float uMilk;
+uniform float uCubeOnly;
 
 ${CUBE}
 
@@ -404,6 +407,7 @@ vec3 floorAt(vec3 p) {
 }
 
 vec3 world(vec3 o, vec3 d) {
+  if (uCubeOnly > 0.5) return vec3(1.0);
   float depth;
   vec4 stage = renderStage(o, d, depth);
   if (stage.a > 0.999) return stage.rgb;
@@ -617,23 +621,23 @@ const ROOMS: Record<"light" | "dark", Room> = {
   light: {
     dark: 0,
     back: [
-      [0.79, 0.79, 0.797],
-      [0.9, 0.9, 0.906],
+      [1.0, 1.0, 1.0],
+      [1.0, 1.0, 1.0],
     ],
-    floor: [0.82, 0.82, 0.827],
+    floor: [1.0, 1.0, 1.0],
     studio: [
-      [0.72, 0.725, 0.74],
-      [0.96, 0.962, 0.97],
+      [0.88, 0.91, 0.95],
+      [1.0, 1.0, 1.0],
     ],
-    band: [0.5, 0.51, 0.56],
+    band: [0.76, 0.82, 0.89],
     stage: [
-      [0.62, 0.62, 0.632],
-      [0.82, 0.82, 0.828],
-      [0.55, 0.55, 0.565],
-      [0.74, 0.74, 0.76],
+      [0.91, 0.93, 0.955],
+      [0.99, 0.995, 1.0],
+      [0.78, 0.82, 0.87],
+      [0.88, 0.91, 0.95],
     ],
-    vignette: 0.3,
-    spill: 0.3,
+    vignette: 0,
+    spill: 0.34,
     halo: [0, 0, 0],
   },
   dark: {
@@ -677,6 +681,7 @@ interface Frame {
   centre: Vec3
   orient: Float32Array
   move: Vec3
+  cubeOnly: boolean
 }
 
 const SUN: Vec3 = (() => {
@@ -883,6 +888,7 @@ function createRenderer(canvas: HTMLCanvasElement) {
     gl!.uniform1f(view.at("uCameraDistance"), frame.distance)
     gl!.uniform1f(view.at("uViewHeight"), (viewHeight * frame.distance) / 17.15)
     gl!.uniform3f(view.at("uLookAt"), 0, frame.look, 0)
+    gl!.uniform1f(view.at("uCubeOnly"), frame.cubeOnly ? 1.0 : 0.0)
     gl!.activeTexture(gl!.TEXTURE0)
     gl!.bindTexture(gl!.TEXTURE_2D, light)
     gl!.activeTexture(gl!.TEXTURE1)
@@ -1024,6 +1030,7 @@ export function GlassCube({
   interactive = true,
   wheelZoom = true,
   theme = "light",
+  cubeOnly = false,
   className,
   style,
   "aria-label": ariaLabel = "Glass cube lit from inside, above a round pedestal",
@@ -1049,8 +1056,8 @@ export function GlassCube({
   const lookKey = JSON.stringify(look)
   const lookRef = React.useRef(look)
   lookRef.current = look
-  const options = React.useRef({ autoplay, interactive, wheelZoom })
-  options.current = { autoplay, interactive, wheelZoom }
+  const options = React.useRef({ autoplay, interactive, wheelZoom, cubeOnly })
+  options.current = { autoplay, interactive, wheelZoom, cubeOnly }
 
   React.useEffect(() => {
     const root = rootRef.current
@@ -1107,6 +1114,7 @@ export function GlassCube({
         centre: [0, 1.39 + (moving ? 0.05 * Math.sin(elapsed * 0.6) : 0), 0],
         orient: orientation(-0.72 + (moving ? 0.09 * elapsed : 0), orient),
         move,
+        cubeOnly: options.current.cubeOnly,
       })
     }
 
@@ -1407,7 +1415,7 @@ export function GlassCube({
       ]
         .filter(Boolean)
         .join(" ")}
-      style={{ background: "#c9c9cc", ...style }}
+      style={{ background: "#FFFFFF", ...style }}
       {...rest}
     >
       <span

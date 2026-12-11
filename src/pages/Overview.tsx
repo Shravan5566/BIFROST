@@ -30,7 +30,7 @@ const ROLE_FLOW_STEPS: RoleStep[] = [
   {
     step: '01',
     title: '1. Officer Opens Event',
-    subtitle: 'Triage Solapur Sina flood claims by transparent readiness bands.',
+    subtitle: 'Triage Sina River flood claims by transparent readiness bands.',
     route: 'queues',
     accent: 'text-[#0F172A] bg-slate-100 border-slate-200',
   },
@@ -326,33 +326,21 @@ export function Overview() {
             </div>
           </div>
 
-          {/* Right Column: Minimal Interactive 3D GlassCube with BIFROST Logo */}
+          {/* Right Column: Clean Seamless 3D GlassCube on Pure White */}
           <div className="lg:col-span-6">
-            <div className="relative h-[320px] sm:h-[360px] w-full rounded-2xl border border-[#E2E8F0] overflow-hidden shadow-sm bg-[#E2E4E8]">
+            <div className="relative h-[340px] sm:h-[380px] w-full overflow-hidden bg-white">
               <GlassCube
                 lightColors={['#059669', '#0284C7', '#38BDF8', '#F59E0B']}
                 glassColor="#E6F4F1"
                 clarity={0.54}
                 glow={1.85}
-                shadow={1}
+                shadow={0}
                 shadowTint={0.82}
                 theme="light"
+                cubeOnly
                 wheelZoom={false}
                 className="h-full w-full"
               />
-
-              {/* Minimal, aesthetic frosted badge with attached BIFROST logo */}
-              <div className="pointer-events-none absolute top-3.5 left-3.5 z-20 inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white/85 backdrop-blur-md border border-white/90 shadow-xs">
-                <BifrostLogo showWordmark={false} size="sm" />
-                <span className="h-3.5 w-px bg-slate-300" />
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#0F172A]">
-                  Evidence Prism
-                </span>
-              </div>
-
-              <div className="pointer-events-none absolute bottom-3 right-3.5 z-20 px-2.5 py-1 rounded-full bg-white/80 backdrop-blur-md border border-white/90 font-mono text-[10px] font-medium text-[#475569]">
-                Drag to orbit
-              </div>
             </div>
           </div>
         </div>
