@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -14,9 +15,10 @@ import { QRCodeSVG } from 'qrcode.react';
 import { useApp, type AppRoute } from '../context/AppContext';
 import { BlurText } from '../components/ui/BlurText';
 import { BifrostLogo } from '../components/ui/BifrostLogo';
-import { GlassCube } from '../components/ui/glass-cube';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { TopographicBg } from '../components/ui/TopographicBg';
+
+const GlassCube = lazy(() => import('../components/ui/glass-cube'));
 
 interface RoleStep {
   step: string;
@@ -329,18 +331,20 @@ export function Overview() {
           {/* Right Column: Clean Seamless 3D GlassCube on Pure White */}
           <div className="lg:col-span-6">
             <div className="relative h-[340px] sm:h-[380px] w-full overflow-hidden bg-white">
-              <GlassCube
-                lightColors={['#059669', '#0284C7', '#38BDF8', '#F59E0B']}
-                glassColor="#E6F4F1"
-                clarity={0.54}
-                glow={1.85}
-                shadow={0}
-                shadowTint={0.82}
-                theme="light"
-                cubeOnly
-                wheelZoom={false}
-                className="h-full w-full"
-              />
+              <Suspense fallback={<div className="h-full w-full bg-white" />}>
+                <GlassCube
+                  lightColors={['#059669', '#0284C7', '#38BDF8', '#F59E0B']}
+                  glassColor="#E6F4F1"
+                  clarity={0.54}
+                  glow={1.85}
+                  shadow={0}
+                  shadowTint={0.82}
+                  theme="light"
+                  cubeOnly
+                  wheelZoom={false}
+                  className="h-full w-full"
+                />
+              </Suspense>
             </div>
           </div>
         </div>

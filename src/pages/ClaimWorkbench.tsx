@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react';
 import { useApp } from '../context/AppContext';
-import { generateSealedPdfPacket } from '../lib/pdfPacket';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { BandBadge } from '../components/StatusBadge';
 import { ParcelMap } from '../components/ParcelMap';
@@ -72,6 +71,7 @@ export function ClaimWorkbench() {
   const handleGenerateSealedPacket = async () => {
     const canvas = qrCanvasWrapperRef.current?.querySelector('canvas');
     const qrDataUrl = canvas ? canvas.toDataURL('image/png') : undefined;
+    const { generateSealedPdfPacket } = await import('../lib/pdfPacket');
     const { packetHash } = await generateSealedPdfPacket(selectedClaim, headHash, qrDataUrl);
     setSealedPacketHash(packetHash);
 

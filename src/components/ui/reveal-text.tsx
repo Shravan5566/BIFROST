@@ -116,7 +116,10 @@ export function RevealText({
                   },
                 }}
                 style={{
-                  backgroundImage: `url('${letterImages[index % letterImages.length]}')`,
+                  backgroundImage:
+                    hoveredIndex === index
+                      ? `url('${letterImages[index % letterImages.length]}')`
+                      : undefined,
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                 }}

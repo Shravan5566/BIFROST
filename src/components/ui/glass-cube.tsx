@@ -692,7 +692,7 @@ const SUN: Vec3 = (() => {
 const LIGHT_SIZE = 384
 const LIGHT_EXTENT = 2.6
 const STAGE_TOP = -1.06
-const PIXEL_BUDGET = 5_000_000
+const PIXEL_BUDGET = 1_200_000
 
 function hexToRgb(value: string): Vec3 {
   const hex = value.replace("#", "")
@@ -800,7 +800,10 @@ function createRenderer(canvas: HTMLCanvasElement) {
     const width = Math.max(1, canvas.clientWidth)
     const height = Math.max(1, canvas.clientHeight)
     const scale =
-      Math.min(window.devicePixelRatio || 1, Math.sqrt(PIXEL_BUDGET / (width * height))) * quality
+      Math.min(
+        Math.min(window.devicePixelRatio || 1, 1.35),
+        Math.sqrt(PIXEL_BUDGET / (width * height))
+      ) * quality
     const w = Math.max(1, Math.floor(width * scale))
     const h = Math.max(1, Math.floor(height * scale))
     if (canvas.width !== w || canvas.height !== h) {
@@ -874,11 +877,13 @@ function createRenderer(canvas: HTMLCanvasElement) {
 
   function draw(frame: Frame) {
     if (gl!.isContextLost()) return
-    gl!.bindFramebuffer(gl!.FRAMEBUFFER, lightTarget)
-    gl!.viewport(0, 0, LIGHT_SIZE, LIGHT_SIZE)
-    gl!.useProgram(floor.p)
-    setCube(floor, frame)
-    gl!.drawArrays(gl!.TRIANGLES, 0, 3)
+    if (!frame.cubeOnly) {
+      gl!.bindFramebuffer(gl!.FRAMEBUFFER, lightTarget)
+      gl!.viewport(0, 0, LIGHT_SIZE, LIGHT_SIZE)
+      gl!.useProgram(floor.p)
+      setCube(floor, frame)
+      gl!.drawArrays(gl!.TRIANGLES, 0, 3)
+    }
 
     gl!.viewport(0, 0, canvas.width, canvas.height)
     gl!.useProgram(view.p)
@@ -1064,17 +1069,26 @@ export function GlassCube({
     const orbit = orbitRef.current
     if (!root) return
 
+    let disposed = false
     const canvas = document.createElement("canvas")
     canvas.setAttribute("aria-hidden", "true")
     canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"
     root.prepend(canvas)
-    const renderer = createRenderer(canvas)
-    if (!renderer) {
-      canvas.remove()
-      setFailed(true)
-      return
-    }
-    rendererRef.current = renderer
+
+    let cleanupInner: (() => void) | null = null
+    const bootTimer = window.setTimeout(() => {
+      if (disposed) return
+      const renderer = createRenderer(canvas)
+      if (!renderer) {
+        canvas.remove()
+        setFailed(true)
+        return
+      }
+      rendererRef.current = renderer
+      cleanupInner = startScene(renderer)
+    }, 60)
+
+    const startScene = (renderer: NonNullable<ReturnType<typeof createRenderer>>) => {
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
     const still = () => reduced.matches || !options.current.autoplay
@@ -1095,13 +1109,6 @@ export function GlassCube({
     let frame = 0
     let previous: number | null = null
     let onScreen = true
-    const framed = (() => {
-      try {
-        return window.self !== window.top
-      } catch {
-        return true
-      }
-    })()
 
     const render = () => {
       const close = clamp((WHOLE - pose.distance) / (WHOLE - HERO.distance), 0, 1)
@@ -1175,7 +1182,8 @@ export function GlassCube({
     const tick = (now: number) => {
       frame = 0
       if (document.hidden || !onScreen) return
-      if (framed && previous !== null && now - previous < 10) {
+      // Cap at ~60fps so 120Hz/144Hz monitors do not overload integrated GPUs
+      if (previous !== null && now - previous < 15) {
         frame = requestAnimationFrame(tick)
         return
       }
@@ -1387,6 +1395,13 @@ export function GlassCube({
       renderer.dispose()
       rendererRef.current = null
       kickRef.current = () => {}
+    }
+    }
+
+    return () => {
+      disposed = true
+      window.clearTimeout(bootTimer)
+      cleanupInner?.()
       canvas.remove()
     }
   }, [])
