@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Layers, Radar, RefreshCw } from 'lucide-react';
 import { MapContainer, Polygon, Polyline, Popup, TileLayer, useMap } from 'react-leaflet';
@@ -77,15 +77,24 @@ export function ParcelMap({
     setSplitPct(Math.max(8, Math.min(92, pct)));
   };
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  useEffect(() => {
     if (!dragging || mode !== 'split') return;
-    updateSplitFromClientX(e.clientX);
-  };
-
-  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (!dragging || mode !== 'split' || e.touches.length === 0) return;
-    updateSplitFromClientX(e.touches[0].clientX);
-  };
+    const onWinMouseMove = (e: MouseEvent) => updateSplitFromClientX(e.clientX);
+    const onWinTouchMove = (e: TouchEvent) => {
+      if (e.touches.length > 0) updateSplitFromClientX(e.touches[0].clientX);
+    };
+    const stop = () => setDragging(false);
+    window.addEventListener('mousemove', onWinMouseMove);
+    window.addEventListener('mouseup', stop);
+    window.addEventListener('touchmove', onWinTouchMove);
+    window.addEventListener('touchend', stop);
+    return () => {
+      window.removeEventListener('mousemove', onWinMouseMove);
+      window.removeEventListener('mouseup', stop);
+      window.removeEventListener('touchmove', onWinTouchMove);
+      window.removeEventListener('touchend', stop);
+    };
+  }, [dragging, mode]);
 
   const handleTriggerScan = async () => {
     if (scanning) return;
@@ -180,11 +189,6 @@ export function ParcelMap({
       {/* Map Container with Split-Scan & Laser Sweep Overlays */}
       <div
         ref={containerRef}
-        onMouseMove={handleMouseMove}
-        onMouseUp={() => setDragging(false)}
-        onMouseLeave={() => setDragging(false)}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={() => setDragging(false)}
         style={{ height }}
         className="w-full rounded-xl overflow-hidden border border-[#E2E8F0] bg-[#F8FAFC] relative z-0 select-none"
       >
