@@ -1,0 +1,58 @@
+name: Daily Public Ledger Anchor
+
+on:
+  schedule:
+    - cron: "30 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  anchor-ledger-head:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch and validate ledger head hash
+        env:
+          API_URL: ${{ secrets.API_URL }}
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "ERROR: API_URL secret is not set."
+            exit 1
+          fi
+
+          BASE_URL="${API_URL%/}"
+          RESPONSE=$(curl -fsSL --retry 4 --retry-delay 20 --max-time 60 "${BASE_URL}/ledger/head")
+          HASH=$(echo "$RESPONSE" | jq -r '.ledger_head')
+
+          if ! echo "$HASH" | grep -Eq '^[0-9a-f]{64}$'; then
+            echo "ERROR: Invalid ledger_head received: $HASH"
+            exit 1
+          fi
+
+          TODAY=$(date -u +%F)
+          LINE="${TODAY} ${HASH}"
+          LAST_LINE=$(tail -n 1 anchors.txt || true)
+
+          if [ "$LAST_LINE" = "$LINE" ]; then
+            echo "Anchor already recorded for today: $LINE"
+            exit 0
+          fi
+
+          echo "$LINE" >> anchors.txt
+          echo "Appended anchor: $LINE"
+
+      - name: Commit and push updated anchors.txt
+        run: |
+          if git diff --quiet anchors.txt; then
+            echo "No changes to anchors.txt"
+            exit 0
+          fi
+          git config user.name "anchor-bot"
+          git config user.email "anchor-bot@users.noreply.github.com"
+          git add anchors.txt
+          git commit -m "chore(anchor): append daily SHA-256 ledger head"
+          git push
