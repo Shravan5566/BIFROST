@@ -17,7 +17,12 @@ import { BifrostLogo } from '../components/ui/BifrostLogo';
 import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { TopographicBg } from '../components/ui/TopographicBg';
 
-const GlassCube = lazy(() => import('../components/ui/glass-cube'));
+const GeoTerrainDiorama = lazy(() => import('../components/ui/GeoTerrainDiorama'));
+const SatelliteSplitScanCard = lazy(() =>
+  import('../components/SatelliteSplitScanCard').then((m) => ({
+    default: m.SatelliteSplitScanCard,
+  }))
+);
 
 function ConvergenceGraphic() {
   return (
@@ -255,7 +260,7 @@ export function Overview() {
 
   return (
     <div className="space-y-6">
-      {/* 1. Hero Section with Minimal 3D GlassCube */}
+      {/* 1. Hero Section with Interactive 3D GeoTerrainDiorama */}
       <section className="relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8 lg:p-10 shadow-xs">
         <TopographicBg />
 
@@ -299,22 +304,17 @@ export function Overview() {
             </div>
           </div>
 
-          {/* Right Column: Clean Seamless 3D GlassCube on Pure White */}
+          {/* Right Column: Interactive 3D Geospatial Farmland Diorama */}
           <div className="lg:col-span-6">
-            <div className="relative h-[360px] sm:h-[410px] w-full overflow-hidden bg-white">
-              <Suspense fallback={<div className="h-full w-full bg-white" />}>
-                <GlassCube
-                  lightColors={['#059669', '#0284C7', '#38BDF8', '#F59E0B']}
-                  glassColor="#E6F4F1"
-                  clarity={0.54}
-                  glow={1.85}
-                  shadow={0}
-                  shadowTint={0.82}
-                  theme="light"
-                  cubeOnly
-                  wheelZoom={false}
-                  className="h-full w-full"
-                />
+            <div className="relative min-h-[360px] sm:min-h-[410px] w-full flex items-center">
+              <Suspense
+                fallback={
+                  <div className="h-[360px] sm:h-[410px] w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-center text-xs font-mono text-[#475569]">
+                    Loading 3D geospatial terrain...
+                  </div>
+                }
+              >
+                <GeoTerrainDiorama />
               </Suspense>
             </div>
           </div>
@@ -324,6 +324,19 @@ export function Overview() {
       {/* 2. Evidence Convergence Pipeline */}
       <section id="evidence-pipeline" aria-label="Evidence convergence pipeline">
         <ConvergenceGraphic />
+      </section>
+
+      {/* 3. Interactive Before / After Satellite Parcel Scan */}
+      <section id="satellite-split-scan" aria-label="Before and after satellite parcel scan">
+        <Suspense
+          fallback={
+            <div className="mx-auto max-w-3xl h-[420px] rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-center text-xs font-mono text-[#475569]">
+              Loading satellite comparator...
+            </div>
+          }
+        >
+          <SatelliteSplitScanCard />
+        </Suspense>
       </section>
     </div>
   );

@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Layers, RefreshCw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Layers, RefreshCw } from 'lucide-react';
 import {
+  ImageOverlay,
   MapContainer,
   Pane,
   Polygon,
   Popup,
-  Rectangle,
   TileLayer,
   ZoomControl,
   useMap,
 } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { EnrichedClaim } from '../context/AppContext';
+import { generateParcelRasters, getSarSpeckleUrl } from '../lib/satelliteRaster';
 
 export type MapMode = 'satellite' | 'split' | 'sar' | 'ndvi';
 export type BaseLayer = 'esri' | 'osm' | 'bhuvan';
@@ -19,153 +20,6 @@ export type BaseLayer = 'esri' | 'osm' | 'bhuvan';
 const ESRI_SATELLITE_URL =
   'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 const OSM_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-
-interface GridCell {
-  id: string;
-  bounds: [[number, number], [number, number]];
-  ndvi: number;
-  flooded: boolean;
-  backscatterDb: number;
-}
-
-function hashSeed(input: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < input.length; i += 1) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return (h >>> 0) / 4294967295;
-}
-
-function isPointInPolygon(lat: number, lng: number, poly: [number, number][]): boolean {
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const xi = poly[i][0];
-    const yi = poly[i][1];
-    const xj = poly[j][0];
-    const yj = poly[j][1];
-    const intersect =
-      yi > lng !== yj > lng &&
-      lat < ((xj - xi) * (lng - yi)) / (yj - yi + 1e-12) + xi;
-    if (intersect) inside = !inside;
-  }
-  return inside;
-}
-
-/**
- * Generates realistic ~10m Sentinel-2 NDVI and Sentinel-1 SAR backscatter cells
- * strictly clipped to the claim polygon boundary, forming a natural contiguous
- * inundation basin matching the claim's calibrated water percentage.
- */
-function buildParcelRasterGrid(claim: EnrichedClaim, preFloodNdvi: number): GridCell[] {
-  const poly = claim.polygon;
-  if (poly.length < 3) return [];
-
-  let minLat = Infinity;
-  let maxLat = -Infinity;
-  let minLng = Infinity;
-  let maxLng = -Infinity;
-  for (const [lat, lng] of poly) {
-    if (lat < minLat) minLat = lat;
-    if (lat > maxLat) maxLat = lat;
-    if (lng < minLng) minLng = lng;
-    if (lng > maxLng) maxLng = lng;
-  }
-
-  const rows = 14;
-  const cols = 14;
-  const dLat = (maxLat - minLat) / rows;
-  const dLng = (maxLng - minLng) / cols;
-  if (dLat <= 0 || dLng <= 0) return [];
-
-  const claimSeed = hashSeed(claim.id);
-  const rawCells: {
-    id: string;
-    bounds: [[number, number], [number, number]];
-    elevationScore: number;
-    ndvi: number;
-  }[] = [];
-
-  for (let r = 0; r < rows; r += 1) {
-    for (let c = 0; c < cols; c += 1) {
-      const sLat = minLat + r * dLat;
-      const nLat = sLat + dLat;
-      const wLng = minLng + c * dLng;
-      const eLng = wLng + dLng;
-      const cLat = (sLat + nLat) / 2;
-      const cLng = (wLng + eLng) / 2;
-
-      if (!isPointInPolygon(cLat, cLng, poly)) continue;
-
-      const nx = c / (cols - 1);
-      const ny = r / (rows - 1);
-      const jitter = hashSeed(`${claim.id}-${r}-${c}`) - 0.5;
-      // Smooth drainage slope toward eastern/lower flank + gentle organic wave
-      const slope = 0.65 * (1 - nx) + 0.35 * (1 - ny);
-      const wave = 0.14 * Math.sin(nx * 5.2 + claimSeed * 6) * Math.cos(ny * 4.7);
-      const elevationScore = slope + wave + jitter * 0.12;
-
-      // Natural row/bund crop vigor around calibrated preFloodNdvi
-      const rowVariation = 0.04 * Math.sin(nx * 18 + ny * 3);
-      const edgeDrop =
-        nx < 0.09 || nx > 0.91 || ny < 0.09 || ny > 0.91 ? -0.14 : 0;
-      const cellNdvi = Math.max(
-        0.22,
-        Math.min(0.86, preFloodNdvi + rowVariation + edgeDrop + jitter * 0.08)
-      );
-
-      rawCells.push({
-        id: `${r}-${c}`,
-        bounds: [
-          [sLat, wLng],
-          [nLat, eLng],
-        ],
-        elevationScore,
-        ndvi: cellNdvi,
-      });
-    }
-  }
-
-  if (rawCells.length === 0) return [];
-
-  const sortedByElevation = [...rawCells].sort(
-    (a, b) => a.elevationScore - b.elevationScore
-  );
-  const floodCount = Math.round((rawCells.length * claim.sarWaterSharePct) / 100);
-  const floodedIds = new Set(
-    sortedByElevation.slice(0, floodCount).map((cell) => cell.id)
-  );
-
-  return rawCells.map((cell) => {
-    const isFlooded = floodedIds.has(cell.id);
-    const rankFactor = cell.elevationScore;
-    const backscatterDb = isFlooded
-      ? -19.8 + Math.min(3.4, Math.max(0, rankFactor * 2.8))
-      : -11.8 + Math.min(3.5, Math.max(-1.8, rankFactor * 2.4));
-
-    return {
-      id: cell.id,
-      bounds: cell.bounds,
-      ndvi: cell.ndvi,
-      flooded: isFlooded,
-      backscatterDb,
-    };
-  });
-}
-
-function getNdviColor(ndvi: number): { color: string; opacity: number } {
-  if (ndvi >= 0.72) return { color: '#15803D', opacity: 0.62 };
-  if (ndvi >= 0.62) return { color: '#10B981', opacity: 0.56 };
-  if (ndvi >= 0.5) return { color: '#34D399', opacity: 0.48 };
-  return { color: '#A3E635', opacity: 0.42 };
-}
-
-function getSarColor(cell: GridCell): { color: string; opacity: number } | null {
-  if (!cell.flooded) return null;
-  if (cell.backscatterDb <= -18.5) return { color: '#0369A1', opacity: 0.78 };
-  if (cell.backscatterDb <= -17.0) return { color: '#0284C7', opacity: 0.68 };
-  return { color: '#38BDF8', opacity: 0.52 };
-}
 
 function MapRecenter({ center }: { center: [number, number] }) {
   const map = useMap();
@@ -283,16 +137,24 @@ export function ParcelMap({
       passId: 'S1A-IW',
     };
 
-  const rasterCells = useMemo(
-    () => buildParcelRasterGrid(selectedClaim, preFloodNdvi),
-    [selectedClaim, preFloodNdvi]
+  const rasters = useMemo(
+    () =>
+      generateParcelRasters({
+        polygon: selectedClaim.polygon,
+        seedKey: `${selectedClaim.id}-${selectedClaim.sarWaterSharePct}`,
+        preFloodNdvi,
+        sarWaterSharePct: selectedClaim.sarWaterSharePct,
+      }),
+    [selectedClaim.id, selectedClaim.polygon, selectedClaim.sarWaterSharePct, preFloodNdvi]
   );
+
+  const speckleUrl = useMemo(() => getSarSpeckleUrl(), []);
 
   const updateSplitFromClientX = (clientX: number) => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
     const pct = ((clientX - rect.left) / rect.width) * 100;
-    setSplitPct(Math.max(6, Math.min(94, pct)));
+    setSplitPct(Math.max(8, Math.min(92, pct)));
   };
 
   useEffect(() => {
@@ -335,7 +197,7 @@ export function ParcelMap({
       ? '&copy; OpenStreetMap contributors'
       : 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics';
 
-  const showNdviRaster = mode === 'split' || mode === 'ndvi';
+  const showNdviRaster = (mode === 'split' || mode === 'ndvi') && Boolean(rasters.ndviUrl);
   const showSarLayer = mode === 'split' || mode === 'sar';
 
   return (
@@ -405,7 +267,7 @@ export function ParcelMap({
       <div
         ref={containerRef}
         style={{ height }}
-        className="w-full rounded-xl overflow-hidden border border-[#E2E8F0] bg-[#0F172A] relative z-0 select-none"
+        className="w-full rounded-xl overflow-hidden border border-[#CBD5E1] bg-[#0F172A] relative z-0 select-none"
       >
         <MapContainer
           center={selectedClaim.centroid}
@@ -425,66 +287,56 @@ export function ParcelMap({
             className={baseLayer === 'bhuvan' ? 'bhuvan-lulc-tiles' : undefined}
           />
 
-          {/* Pre-Flood 10m Sentinel-2 NDVI Raster Pane (Left in Split, Full in NDVI) */}
+          {/* Pre-Flood Sentinel-2 NDVI Organic Canopy Raster (Left in Split, Full in NDVI) */}
           <Pane name="beforeOverlayPane" style={{ zIndex: 310 }}>
-            {showNdviRaster &&
-              rasterCells.map((cell) => {
-                const style = getNdviColor(cell.ndvi);
-                return (
-                  <Rectangle
-                    key={`ndvi-${cell.id}`}
-                    bounds={cell.bounds}
-                    interactive={false}
-                    pathOptions={{
-                      stroke: false,
-                      fillColor: style.color,
-                      fillOpacity: style.opacity,
-                    }}
-                  />
-                );
-              })}
+            {showNdviRaster && (
+              <ImageOverlay url={rasters.ndviUrl} bounds={rasters.bounds} opacity={0.9} />
+            )}
           </Pane>
 
           {/* Post-Flood Sentinel-1 SAR Backscatter Base Pane (Right in Split, Full in SAR) */}
           <Pane name="sarBasePane" style={{ zIndex: 340 }}>
             {showSarLayer && (
-              <TileLayer
-                url={ESRI_SATELLITE_URL}
-                attribution=""
-                className="sar-radar-tiles"
-              />
+              <>
+                <TileLayer
+                  url={ESRI_SATELLITE_URL}
+                  attribution=""
+                  className="sar-radar-tiles"
+                />
+                {speckleUrl && (
+                  <ImageOverlay url={speckleUrl} bounds={rasters.bounds} opacity={0.32} />
+                )}
+              </>
             )}
           </Pane>
 
-          {/* Post-Flood Sentinel-1 Floodwater Mask Pane (Right in Split, Full in SAR) */}
+          {/* Post-Flood Sentinel-1 Organic Floodwater Mask Pane */}
           <Pane name="sarOverlayPane" style={{ zIndex: 350 }}>
-            {showSarLayer &&
-              rasterCells.map((cell) => {
-                const style = getSarColor(cell);
-                if (!style) return null;
-                return (
-                  <Rectangle
-                    key={`sar-${cell.id}`}
-                    bounds={cell.bounds}
-                    interactive={false}
-                    pathOptions={{
-                      stroke: false,
-                      fillColor: style.color,
-                      fillOpacity: style.opacity,
-                    }}
-                  />
-                );
-              })}
+            {showSarLayer && rasters.sarUrl && (
+              <ImageOverlay url={rasters.sarUrl} bounds={rasters.bounds} opacity={0.94} />
+            )}
           </Pane>
 
-          {/* Crisp Geodetic Parcel Boundaries (Always visible above raster panes) */}
+          {/* Outer Dark Halo for Selected Claim */}
+          <Polygon
+            positions={selectedClaim.polygon}
+            interactive={false}
+            pathOptions={{
+              color: selectedClaim.scoreResult.blocked ? '#7F1D1D' : '#0F172A',
+              weight: 5.5,
+              opacity: 0.72,
+              fill: false,
+            }}
+          />
+
+          {/* Crisp Geodetic Parcel Boundaries */}
           {claims.map((claim) => {
             const isSelected = claim.id === selectedClaim.id;
             const outlineColor = claim.scoreResult.blocked
               ? '#EF4444'
               : isSelected
               ? '#FFFFFF'
-              : '#94A3B8';
+              : '#CBD5E1';
 
             return (
               <Polygon
@@ -500,7 +352,7 @@ export function ParcelMap({
                         ? '#DC2626'
                         : '#0EA5E9'
                       : 'transparent',
-                  fillOpacity: mode === 'satellite' ? (isSelected ? 0.18 : 0.08) : 0,
+                  fillOpacity: mode === 'satellite' ? (isSelected ? 0.16 : 0.08) : 0,
                 }}
                 eventHandlers={{
                   click: () => onSelectClaim?.(claim.id),
@@ -539,80 +391,50 @@ export function ParcelMap({
             )}
         </MapContainer>
 
-        {/* Split Mode: Draggable Vertical Comparator + Non-Overlapping HUD Badges */}
+        {/* Split Mode: Clean Frosted Pills & Draggable Comparator */}
         {mode === 'split' && (
           <div className="absolute inset-0 z-[450] pointer-events-none">
-            {/* Top-Left Pre-Flood Badge (clear of bottomleft zoom controls) */}
-            <div className="absolute top-3 left-3 max-w-[46%] px-2.5 py-1.5 rounded-lg bg-[#0F172A]/85 backdrop-blur-sm border border-emerald-400/40 shadow-md text-white">
-              <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-emerald-300 font-semibold">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
-                <span>Before • S2 L2A Optical + NDVI</span>
-              </div>
-              <div className="mt-0.5 font-mono text-[11px] font-bold">
-                Pre-Flood NDVI: {preFloodNdvi.toFixed(2)} (Healthy Crop)
-              </div>
+            <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-white/95 backdrop-blur-xs border border-[#E2E8F0] shadow-sm text-[11px] font-bold text-[#0F172A]">
+              BEFORE — Sentinel-2 NDVI
             </div>
 
-            {/* Top-Right Post-Flood Badge */}
-            <div className="absolute top-3 right-3 max-w-[46%] px-2.5 py-1.5 rounded-lg bg-[#0F172A]/85 backdrop-blur-sm border border-sky-400/40 shadow-md text-white text-right">
-              <div className="flex items-center justify-end gap-1.5 font-mono text-[10px] uppercase tracking-wider text-sky-300 font-semibold">
-                <span>After • S1 SAR ({latestPass.backscatterDb.toFixed(1)} dB)</span>
-                <span className="w-2 h-2 rounded-full bg-sky-400 shrink-0" />
-              </div>
-              <div className="mt-0.5 font-mono text-[11px] font-bold">
-                Water on {latestPass.date}: {selectedClaim.sarWaterSharePct}% of parcel
-              </div>
+            <div className="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-white/95 backdrop-blur-xs border border-[#E2E8F0] shadow-sm text-[11px] font-bold text-[#0F172A]">
+              AFTER — Sentinel-1 SAR Radar
             </div>
 
-            {/* Draggable Vertical Comparator Bar */}
+            <div className="absolute bottom-7 left-14 px-2.5 py-1 rounded-md bg-emerald-50/95 backdrop-blur-xs border border-emerald-200 shadow-sm text-[11px] font-semibold text-[#0F172A]">
+              Pre-Flood Crop: Healthy (NDVI {preFloodNdvi.toFixed(2)})
+            </div>
+
+            <div className="absolute bottom-7 right-3 px-2.5 py-1 rounded-md bg-sky-50/95 backdrop-blur-xs border border-sky-200 shadow-sm text-[11px] font-semibold text-[#0F172A]">
+              Share of parcel on {latestPass.date}: {selectedClaim.sarWaterSharePct}% Water
+            </div>
+
             <div
               role="slider"
               aria-label="Before and after split-scan divider"
-              aria-valuemin={6}
-              aria-valuemax={94}
+              aria-valuemin={8}
+              aria-valuemax={92}
               aria-valuenow={Math.round(splitPct)}
               tabIndex={0}
               onKeyDown={(e) => {
-                if (e.key === 'ArrowLeft') setSplitPct((p) => Math.max(6, p - 4));
-                if (e.key === 'ArrowRight') setSplitPct((p) => Math.min(94, p + 4));
+                if (e.key === 'ArrowLeft') setSplitPct((p) => Math.max(8, p - 4));
+                if (e.key === 'ArrowRight') setSplitPct((p) => Math.min(92, p + 4));
               }}
               onMouseDown={() => setDragging(true)}
               onTouchStart={() => setDragging(true)}
               style={{ left: `${splitPct}%` }}
-              className="pointer-events-auto absolute inset-y-0 -translate-x-1/2 w-6 cursor-ew-resize flex items-center justify-center group"
+              className="pointer-events-auto absolute inset-y-0 -translate-x-1/2 w-7 cursor-ew-resize flex items-center justify-center group"
             >
-              <div className="w-[2px] h-full bg-white shadow-[0_0_10px_rgba(15,23,42,0.75)]" />
+              <div className="w-[2px] h-full bg-white shadow-[0_0_8px_rgba(15,23,42,0.8)]" />
               <div
-                className="absolute w-8 h-8 rounded-full bg-white border border-slate-300 shadow-lg flex items-center justify-center gap-0.5 group-hover:scale-105 transition-transform"
+                className="absolute w-8 h-8 rounded-full bg-white border border-slate-300 shadow-md flex items-center justify-center text-[#0F172A] group-hover:scale-105 transition-transform"
                 title="Drag to compare Before (NDVI) vs After (SAR Flood)"
               >
-                <span className="w-0.5 h-3 bg-slate-500 rounded-full" />
-                <span className="w-0.5 h-3 bg-slate-700 rounded-full" />
-                <span className="w-0.5 h-3 bg-slate-500 rounded-full" />
+                <ChevronLeft className="w-3.5 h-3.5 -mr-0.5" />
+                <ChevronRight className="w-3.5 h-3.5 -ml-0.5" />
               </div>
             </div>
-          </div>
-        )}
-
-        {/* Scientific Legend Strip for SAR / NDVI / Split modes */}
-        {mode !== 'satellite' && (
-          <div className="pointer-events-none absolute bottom-7 left-14 z-[450] hidden sm:flex items-center gap-3 px-2.5 py-1 rounded-md bg-[#0F172A]/82 backdrop-blur-sm border border-white/15 text-[10px] font-mono text-white">
-            {mode !== 'ndvi' && (
-              <span className="inline-flex items-center gap-1.5">
-                <span className="inline-block w-2.5 h-2.5 rounded-xs bg-[#0284C7] border border-sky-300/60" />
-                SAR Water (&le; -16 dB)
-              </span>
-            )}
-            {mode !== 'sar' && (
-              <span className="inline-flex items-center gap-1.5">
-                <span className="inline-block w-2.5 h-2.5 rounded-xs bg-[#10B981] border border-emerald-300/60" />
-                Canopy NDVI (0.65+)
-              </span>
-            )}
-            <span className="inline-flex items-center gap-1.5 text-slate-300">
-              <span className="inline-block w-3 border-t-2 border-white" />
-              {selectedClaim.id} Boundary
-            </span>
           </div>
         )}
 
