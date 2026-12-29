@@ -1,44 +1,45 @@
 <p align="center">
-  <img src="./public/bifrost-logo.png" alt="BIFROST" width="240" />
+  <img src="./public/bifrost-logo.png" alt="BIFROST" width="210" />
 </p>
 
 <p align="center">
-  <strong>Nationwide Disaster Compensation Claim Reconstruction Using Geospatial Evidence</strong><br />
-  <sub>INCURSION 2027 · Track 3 Final Hour (FH-3) · India Multi-Region Platform (Floods &amp; Agricultural Fires)</sub>
+  <strong>Disaster Compensation Claim Reconstruction Using Geospatial Evidence</strong><br />
+  <sub>INCURSION 2027 · Track 3 (FH-3) · Multi-Region India Decision Support (Floods &amp; Agricultural Fires)</sub>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/React-19-0284C7?style=flat-square&logo=react&logoColor=white" alt="React 19" />
-  <img src="https://img.shields.io/badge/TypeScript-7-0F172A?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Vite-8-059669?style=flat-square&logo=vite&logoColor=white" alt="Vite" />
-  <img src="https://img.shields.io/badge/Tailwind_CSS-3.4-0284C7?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/React-19-0284C7?style=flat-square" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-7-0F172A?style=flat-square" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Three.js-WebGL-059669?style=flat-square" alt="Three.js" />
+  <img src="https://img.shields.io/badge/Leaflet-Satellite-0284C7?style=flat-square" alt="Leaflet" />
   <img src="https://img.shields.io/badge/SHA--256-WebCrypto-D97706?style=flat-square" alt="SHA-256 WebCrypto" />
 </p>
 
 ---
 
-> **Mandatory Legal & Scope Notice (Decision Support Only):**  
-> BIFROST organizes geospatial and witness evidence into tamper-evident draft dossiers. It **never** proves legal ownership, approves or rejects compensation, or computes payout amounts. **The authorised officer decides.**
+> **Decision Support Only:** BIFROST organizes satellite observations and witness attestations into tamper-evident draft dossiers. It **never** proves legal ownership, approves or rejects relief claims, or computes payout amounts. **The authorised officer decides.**
 
 ---
 
-## Overview
+## Current Capabilities
 
-When floods or agricultural fires destroy paper records across India—or when verbal-lease and sharecropper farmers lack formal documentation—standard relief workflows stall or leave them behind. **BIFROST** supports multi-region **Floods and Agricultural Fires** across Indian districts using **ESA Sentinel-1 SAR**, **Sentinel-2 NDVI**, **ISRO Bhuvan**, and **NASA FIRMS** together with **bilingual community witness attestations** (`मराठी | English`) inside a deterministic, **SHA-256 hash-chained** draft claim dossier with zero black-box ML.
-
-The active sample dataset loaded in the operational workspace represents a synthetic district flood cohort (**Active Sample Event: Solapur Floods, MH — Sep 2025**), alongside selectable regional village baselines (**Assam Floodplain**, **Vidarbha Agricultural Fires**). All farmer names, masked phones, and Gat numbers are strictly synthetic with zero Aadhaar or real personal IDs.
+- **Interactive 3D Terrain Diorama (`Three.js`)** — Daylight WebGL farmland slab on `/` featuring a sculpted river channel, upland ridge, orbiting Sentinel satellite scanning cone, `Flood · SAR` / `Fire · FIRMS` mode switch, timeline scrubber (`0–100%`), and 3D witness attestation pins.
+- **Before / After Satellite Split-Scan (`Esri Imagery + Canvas Rasters`)** — Draggable split comparator on `/` and inside the Claim Workbench comparing natural optical Sentinel-2 NDVI canopy (`BEFORE`) against dark monochrome Sentinel-1 C-band SAR backscatter with shoreline-contoured floodwater or NASA FIRMS burn-scar hotspots (`AFTER`).
+- **Ripple-Animated Verification QR Codes (`uqr` + `jsPDF`)** — Every live QR code ripples into view on screen and encodes real verification/attestation routes (`/verify/:id`, `/attest/:code`), paired with one-click 1-page institutional PDF dossier export.
+- **Fairness-First Dual Queues & Deterministic Scoring** — Separates `Review Queue` (completeness descending) from `Field-Help Queue` (longest wait descending) so undocumented tenant farmers are routed to field assistance rather than rejected; transparent live rule-weight sliders with zero black-box ML.
+- **Bilingual Community Intake & Hash-Chained Audit Ledger** — 4-step guided parcel intake with overlap checks, single-use `मराठी | English` witness invites, and a browser WebCrypto `SHA-256` append-only event chain with interactive row-tamper testing.
 
 ---
 
 ## Quick Setup
 
 ### Prerequisites
-- **Node.js** 18+ (20+ recommended)
-- **npm** 9+
+- **Node.js** `18+` (`20+` recommended)
+- **npm** `9+`
 
-### Installation & Local Run
+### Run Locally
 
-```bash
+```powershell
 # 1. Clone the repository
 git clone https://github.com/Shravan5566/BIFROST.git
 cd BIFROST
@@ -46,116 +47,74 @@ cd BIFROST
 # 2. Install dependencies
 npm install
 
-# 3. Start the development server
+# 3. Start the Vite dev server
 npm run dev
 ```
 
-Open **`http://localhost:5173`** in your browser.
+Open **`http://localhost:5173`**.
 
-### Available Scripts
+### Scripts
 
-| Command | Description |
+| Command | Purpose |
 | :--- | :--- |
-| `npm run dev` | Starts the Vite dev server with HMR |
-| `npm run build` | Runs TypeScript check (`tsc -b`) and builds production bundle to `dist/` |
-| `npm run preview` | Previews the production build locally |
-| `npm run lint` | Runs Oxlint checks |
+| `npm run dev` | Start Vite dev server with HMR |
+| `npm run build` | Type-check (`tsc -b`) and build production bundle to `dist/` |
+| `npm run preview` | Preview the production `dist/` build locally |
+| `npm run lint` | Run Oxlint across `src/` |
 
 ---
 
-## Role-Based Access Control (RBAC) & Credentials
+## Role Access & Demo Accounts
 
-Navigate to **`/login`** (or click **Sign In to Governance Portal** on `/` / **Portal Sign In** in the header) to sign in manually or use **Quick Demo Role Access**:
+Open **`/login`** (or click **Sign In to Governance Portal** on `/`) to sign in manually or via 1-click **Quick Demo Role Access**:
 
-| Role | Persona | Email | Password | Landing & Accessible Routes |
-| :--- | :--- | :--- | :--- | :--- |
-| **District Admin** | Dr. Vijay Deshmukh (District Disaster Admin, Solapur) | `admin.solapur@bifrost.gov.in` | `admin123` | `/admin`, `/queues`, `/claims/:id` (read-only decisions), `/farmer`, `/intake`, `/attest`, `/verify/:packetId` |
-| **Authorised Officer** | Prakash Kulkarni (Circle Revenue Officer, Mohol) | `officer.mohol@bifrost.gov.in` | `officer123` | `/queues`, `/claims/:id` (can record formal decisions & seal PDFs), `/verify/:packetId` |
-| **Farmer / Field Volunteer** | Suresh Patil / CSC Volunteer (Sina Kolegaon) | `farmer.kolegaon@bifrost.gov.in` | `farmer123` | `/farmer`, `/intake`, `/attest`, `/verify/:packetId` |
+| Role | Email | Password | Default Route & Scope |
+| :--- | :--- | :--- | :--- |
+| **District Admin** | `admin.solapur@bifrost.gov.in` | `admin123` | `/admin` · District benchmarks, 3-season NDVI insights, queues (read-only on decisions), field tools, verifier |
+| **Authorised Officer** | `officer.mohol@bifrost.gov.in` | `officer123` | `/queues` · Triage queues, Split-Scan Claim Workbench, rule weights, PDF+QR sealing, formal decisions |
+| **Farmer / Volunteer** | `farmer.kolegaon@bifrost.gov.in` | `farmer123` | `/farmer` · Plain-language claim status, 4-step parcel intake, bilingual `मराठी / EN` witness attestation |
 
-**Public Routes (No Login Required):** `/` (Overview), `/login`, `/verify`, `/verify/:packetId`, and `/attest/:token` (direct single-use witness invite links such as `/attest/demo-n2-token`).
+**Unauthenticated Routes:** `/` (Overview), `/login`, and `/attest/:token` (direct single-use invite links such as `/attest/demo-n2-token`).  
+**Signed-In Shared Verification Route:** `/verify` and `/verify/:packetId`.
 
-Use **`Reset Demo`** in the top utility strip at any time to clear browser persistence (`bifrost_fh3_v1`) and replay from clean baseline state.
-
----
-
-## 60-Second Judge Walkthrough
-
-1. **Admin Baseline & Village Chart (`/login` → Sign In as District Admin → `/admin`):**
-   - Review the **Manual Baseline vs. BIFROST Benchmark** (`42%` paper completeness vs. live cohort average, `14–21 days` manual chase vs. `~18 min` assembly) and the **Village-Wide Multi-Season Crop History Chart (2023–2025)** across selectable regional cohorts (`Solapur MH Flood`, `Morigaon Assam Flood`, `Yavatmal Vidarbha Agricultural Fire`).
-2. **Officer `CLM-009` Split-Scan & PDF (`Switch Role` → Officer → `/queues` → Inspect `CLM-009`):**
-   - Drag the **Before vs After Split-Scan** divider showing pre-flood NDVI vs. `Share of parcel showing water on pass of 2025-09-30: 68.1%`, review August cloud-masked `null` gaps, inspect `CLM-044` (`0.0%` hilltop control) or `CLM-022` in the **Field-Help Queue**, tune deterministic weights, record an Officer Decision (mandatory written reason), and download the **Draft Claim Packet (PDF + QR)**.
-3. **Farmer Marathi Attestation (`/farmer` or `/attest/demo-n2-token` with code `482916`):**
-   - Switch to **Farmer / Volunteer** (or open the bilingual `/attest/demo-n2-token` form directly), submit Neighbour #2's `मराठी | English` statement using code **`482916`**, watch `CLM-009` update live from **`80%` → `85%`**, and see single-use token lockout (`One-Time Link Already Used`).
-4. **Public QR Tamper Test (`/verify/CLM-009`):**
-   - Confirm **zero personal farmer data** is displayed (hashes & event metadata only). Click **Test Tamper Detection (Mutate Row #2)** to see the SHA-256 chain break red with exact hash mismatch, then click **Restore Verified Ledger** to verify recovery.
+> All records (`CLM-009`, `CLM-044`, `CLM-022`, etc.) use strictly synthetic persona labels, masked phone numbers, and sample Solapur / Assam / Vidarbha datasets stored locally in browser `localStorage` (`bifrost_fh3_v1`, `bifrost_auth_v1`).
 
 ---
 
-## Deterministic Scoring Rules
+## Walkthrough Order
 
-Every readiness score is computed transparently in `src/lib/scoring.ts` (zero ML):
-
-| Evidence Item | Default Weight | Multiplier |
-| :--- | :---: | :--- |
-| Claimant Identity | `10` | `present = 1.0×` · `partial = 0.5×` |
-| Parcel Boundary | `15` | `missing = 0.0×` · `na = excluded` |
-| Tenure / Lease Record | `15` | |
-| Pre-Flood Crop Signal (NDVI) | `20` | |
-| Post-Flood SAR Water / Damage | `20` | |
-| Field Officer Attestation | `10` | |
-| Neighbour / Witness Attestation | `10` | |
-
-- **Bands (never outputs `"REJECTED"`):**
-  - `score >= 75` and unblocked → `READY FOR OFFICER REVIEW`
-  - `score >= 40` (or held by `overlapping_parcel` / `contradicting_attestations`) → `NEEDS MORE EVIDENCE`
-  - `score < 40` → `NEEDS FIELD HELP`
+1. **Overview (`/`):** Rotate the 3D `GeoTerrainDiorama` (switch `Flood · SAR` / `Fire · FIRMS`, scrub the timeline) and drag the **Before / After Satellite Parcel Scan** divider below the pipeline.
+2. **District Admin (`/admin`):** Compare **Manual Paper Baseline vs. BIFROST** metrics and switch regional cohorts in the **Multi-Season NDVI Chart**.
+3. **Officer Workbench (`/queues` → `CLM-009`):** Inspect the synced Leaflet **Before / After Split-Scan** (`68.1%` SAR water on `2025-09-30`), August cloud-masked `null` gaps, live rule-weight sliders, and **Generate Draft Claim Packet (PDF + QR)**.
+4. **Bilingual Attestation (`/attest/demo-n2-token`):** Submit Neighbour #2's `मराठी | English` statement using code **`482916`** to update `CLM-009` live (`80%` → `85%`) and seal a new SHA-256 block.
+5. **QR & Tamper Verifier (`/verify/CLM-009`):** Trigger **Mutate Row #2** to observe the SHA-256 chain fracture, then **Restore Verified Ledger**.
 
 ---
 
-## Project Structure
+## Architecture
 
 ```text
 src/
 ├── components/
-│   ├── ui/               # GlassCube, RevealText, BifrostLogo, SpotlightCard, CountUp, BlurText
-│   ├── Layout.tsx        # Role-scoped nav, EN/मराठी switcher, Reset button, guardrail strip
-│   ├── ParcelMap.tsx     # React-Leaflet satellite map + before/after split-scan slider
-│   ├── NdviChart.tsx     # Interactive multi-season Sentinel-2 NDVI chart with null cloud gaps
-│   ├── ScoringPanel.tsx  # Progress ring, 7-item evidence checklist, live rule weight sliders
-│   ├── RegionalInsightsSection.tsx # Baseline benchmark & multi-region 3-season NDVI chart
-│   └── StatusBadge.tsx   # Non-rejecting readiness band badges
-├── context/
-│   └── AppContext.tsx    # RBAC session (bifrost_auth_v1), claim persistence (bifrost_fh3_v1), URL sync
-├── data/
-│   └── syntheticSolapur.ts # 12 synthetic sample claims, multi-region 3-season NDVI, baseline benchmarks
+│   ├── ui/                        # GeoTerrainDiorama (Three.js), beui-qr-code (Ripple QR), SlideTabs, BifrostLogo
+│   ├── Layout.tsx                 # Role-scoped SlideTabs header, EN | मराठी toggle, decision-support banner
+│   ├── ParcelMap.tsx              # Leaflet multi-pane satellite map + coordinate-locked Before/After split-scan
+│   ├── SatelliteSplitScanCard.tsx # Standalone Before/After Flood & FIRMS comparator card on Overview
+│   ├── NdviChart.tsx              # Multi-season Sentinel-2 NDVI chart with null cloud gaps
+│   ├── ScoringPanel.tsx           # Deterministic rule-weight sliders & 7-item evidence breakdown
+│   └── RegionalInsightsSection.tsx # Pilot baseline comparison & village multi-season NDVI charts
+├── context/AppContext.tsx         # RBAC auth, localStorage state persistence, ledger orchestration
+├── data/syntheticSolapur.ts       # Synthetic sample claims, multi-region NDVI baselines, benchmarks
 ├── lib/
-│   ├── scoring.ts        # Deterministic FH-3 rule engine
-│   ├── ledger.ts         # Canonical sorted-key JSON + WebCrypto SHA-256 hash chain
-│   └── pdfPacket.ts      # jsPDF draft claim packet generator with embedded QR & hashes
-└── pages/
-    ├── Overview.tsx      # Public landing Hero (GlassCube & Evidence Convergence Pipeline)
-    ├── LoginPage.tsx     # Governance portal sign-in + Quick Demo Role Access
-    ├── AdminDashboard.tsx # District benchmark, 3-season NDVI chart, event registry, rule weights
-    ├── Dashboard.tsx     # Officer triage queues + baseline & village multi-season analytics
-    ├── ClaimWorkbench.tsx # Split-scan map, NDVI chart, scoring, witnesses, PDF+QR, officer decision
-    ├── FarmerPortal.tsx  # Bilingual farmer/volunteer status & witness portal
-    ├── VolunteerIntake.tsx # 4-step assisted parcel draw & single-use invite generator
-    ├── AttestPage.tsx    # Responsive bilingual Marathi/English witness attestation form
-    └── VerifyPage.tsx    # Public zero-PII QR & SHA-256 tamper verification
+│   ├── satelliteRaster.ts         # Deterministic Canvas NDVI / SAR flood shoreline / FIRMS raster generator
+│   ├── scoring.ts                 # Transparent rule engine (no ML; never outputs "REJECTED")
+│   ├── ledger.ts                  # Canonical JSON + WebCrypto SHA-256 hash chain
+│   └── pdfPacket.ts               # jsPDF 1-page draft dossier with embedded QR & hashes
+└── pages/                         # Overview, LoginPage, AdminDashboard, Dashboard, ClaimWorkbench, FarmerPortal, VolunteerIntake, AttestPage, VerifyPage
 ```
 
 ---
 
-## Deploy to Vercel
+## Vercel Deployment
 
-1. Push the repository to GitHub.
-2. Import it at [vercel.com/new](https://vercel.com/new).
-3. Settings are pre-configured via [vercel.json](./vercel.json) (`buildCommand: "npm run build"`, `outputDirectory: "dist"`, `framework: "vite"`, plus `"rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]` for SPA deep routes).
-4. Deploy with zero backend environment variables required.
-
----
-
-<p align="center">
-  <sub>Built for <strong>INCURSION 2027 · Track 3 FH-3</strong> · Synthetic demo data only</sub>
-</p>
+Pre-configured via [vercel.json](./vercel.json) with SPA fallback rewrites (`/(.*) -> /index.html`). Push to GitHub and import into [vercel.com/new](https://vercel.com/new) — no server environment variables required.
