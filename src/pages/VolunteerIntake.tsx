@@ -131,112 +131,106 @@ export function VolunteerIntake() {
 
   const handleStartSatelliteScan = async () => {
     setStep(3);
-    setScanStage(1);
+    setScanStage(4);
     setScanDone(false);
 
-    setTimeout(() => setScanStage(2), 550);
-    setTimeout(() => setScanStage(3), 1100);
-    setTimeout(async () => {
-      setScanStage(4);
-      setScanDone(true);
+    const newId = `CLM-${Math.floor(100 + Math.random() * 899)}`;
+    const box = getBoundingBox(points);
+    const centroid: [number, number] = [
+      (box.minLat + box.maxLat) / 2,
+      (box.minLng + box.maxLng) / 2,
+    ];
+    const mappedTenure: SyntheticClaim['tenureType'] =
+      tenure === 'Owner'
+        ? 'Registered 7/12'
+        : tenure === 'Sharecropper'
+        ? 'Shared Cultivation'
+        : 'Verbal Lease';
 
-      const newId = `CLM-${Math.floor(100 + Math.random() * 899)}`;
-      const box = getBoundingBox(points);
-      const centroid: [number, number] = [
-        (box.minLat + box.maxLat) / 2,
-        (box.minLng + box.maxLng) / 2,
-      ];
-      const mappedTenure: SyntheticClaim['tenureType'] =
-        tenure === 'Owner'
-          ? 'Registered 7/12'
-          : tenure === 'Sharecropper'
-          ? 'Shared Cultivation'
-          : 'Verbal Lease';
+    const newClaim: SyntheticClaim = {
+      id: newId,
+      claimantLabel: farmerName,
+      maskedPhone: assistedEntry ? 'Assisted (No Phone)' : '+91 98XXX XX771',
+      village,
+      taluka: 'Madha',
+      district: 'Solapur',
+      crop,
+      tenureType: mappedTenure,
+      areaHectares: Number(areaHa.toFixed(2)),
+      waitingDays: 0,
+      centroid,
+      polygon: points,
+      overlapPct: overlapInfo.maxPct > 10 ? overlapInfo.maxPct : undefined,
+      sarWaterSharePct: 76,
+      sarPasses: [
+        { date: '2025-09-14', waterSharePct: 42, backscatterDb: -16.1, passId: 'S1A-IW-0914' },
+        { date: '2025-09-30', waterSharePct: 76, backscatterDb: -18.8, passId: 'S1A-IW-0930' },
+      ],
+      ndviSeries: [
+        { date: '2025-07-18', ndvi: 0.57, cloudMasked: false },
+        { date: '2025-08-05', ndvi: null, cloudMasked: true },
+        { date: '2025-08-21', ndvi: 0.68, cloudMasked: false },
+        { date: '2025-09-06', ndvi: 0.71, cloudMasked: false },
+        { date: '2025-09-30', ndvi: 0.21, cloudMasked: false },
+        { date: '2025-10-08', ndvi: 0.24, cloudMasked: false },
+      ],
+      evidence: {
+        claimant: 'present',
+        parcel: 'present',
+        tenure: tenure === 'Owner' ? 'present' : 'missing',
+        pre_crop: 'present',
+        post_damage: 'present',
+        officer_attest: 'missing',
+        neighbour_attest: 'missing',
+      },
+      blockingFlags: overlapInfo.maxPct > 10 ? ['overlapping_parcel'] : [],
+      attestations: [],
+      fieldSummary: `Volunteer assisted intake (${mappedTenure}, ${areaHa.toFixed(2)} ha ${crop}).`,
+    };
 
-      const newClaim: SyntheticClaim = {
-        id: newId,
+    await addFieldClaim(newClaim);
+    setCreatedClaimId(newId);
+
+    const expires = new Date(Date.now() + 72 * 3600 * 1000).toISOString();
+    const mkCode = () => String(Math.floor(100000 + Math.random() * 899999));
+    const newInvites: WitnessInvite[] = [
+      {
+        id: `INV-${newId}-N1`,
+        claimId: newId,
+        role: 'neighbour',
+        label: 'Neighbour Witness #1',
+        code: mkCode(),
+        expiresAt: expires,
+        consumed: false,
         claimantLabel: farmerName,
-        maskedPhone: assistedEntry ? 'Assisted (No Phone)' : '+91 98XXX XX771',
-        village,
-        taluka: 'Madha',
-        district: 'Solapur',
-        crop,
-        tenureType: mappedTenure,
-        areaHectares: Number(areaHa.toFixed(2)),
-        waitingDays: 0,
-        centroid,
-        polygon: points,
-        overlapPct: overlapInfo.maxPct > 10 ? overlapInfo.maxPct : undefined,
-        sarWaterSharePct: 76,
-        sarPasses: [
-          { date: '2025-09-14', waterSharePct: 42, backscatterDb: -16.1, passId: 'S1A-IW-0914' },
-          { date: '2025-09-24', waterSharePct: 76, backscatterDb: -18.8, passId: 'S1A-IW-0924' },
-        ],
-        ndviSeries: [
-          { date: '2025-07-18', ndvi: 0.57, cloudMasked: false },
-          { date: '2025-08-05', ndvi: null, cloudMasked: true },
-          { date: '2025-08-21', ndvi: 0.68, cloudMasked: false },
-          { date: '2025-09-06', ndvi: 0.71, cloudMasked: false },
-          { date: '2025-09-24', ndvi: 0.21, cloudMasked: false },
-          { date: '2025-10-08', ndvi: 0.24, cloudMasked: false },
-        ],
-        evidence: {
-          claimant: 'present',
-          parcel: 'present',
-          tenure: tenure === 'Owner' ? 'present' : 'missing',
-          pre_crop: 'present',
-          post_damage: 'present',
-          officer_attest: 'missing',
-          neighbour_attest: 'missing',
-        },
-        blockingFlags: overlapInfo.maxPct > 10 ? ['overlapping_parcel'] : [],
-        attestations: [],
-        fieldSummary: `Volunteer assisted intake (${mappedTenure}, ${areaHa.toFixed(2)} ha ${crop}).`,
-      };
-
-      await addFieldClaim(newClaim);
-      setCreatedClaimId(newId);
-
-      const expires = new Date(Date.now() + 72 * 3600 * 1000).toISOString();
-      const mkCode = () => String(Math.floor(100000 + Math.random() * 899999));
-      const newInvites: WitnessInvite[] = [
-        {
-          id: `INV-${newId}-N1`,
-          claimId: newId,
-          role: 'neighbour',
-          label: 'Neighbour Witness #1',
-          code: mkCode(),
-          expiresAt: expires,
-          consumed: false,
-          claimantLabel: farmerName,
-          volunteerName: 'Village Volunteer V. (Synthetic)',
-        },
-        {
-          id: `INV-${newId}-N2`,
-          claimId: newId,
-          role: 'neighbour',
-          label: 'Neighbour Witness #2',
-          code: mkCode(),
-          expiresAt: expires,
-          consumed: false,
-          claimantLabel: farmerName,
-          volunteerName: 'Village Volunteer V. (Synthetic)',
-        },
-        {
-          id: `INV-${newId}-OFF`,
-          claimId: newId,
-          role: 'officer',
-          label: 'Village Official Attester',
-          code: mkCode(),
-          expiresAt: expires,
-          consumed: false,
-          claimantLabel: farmerName,
-          volunteerName: 'Village Volunteer V. (Synthetic)',
-        },
-      ];
-      registerInvites(newInvites);
-      setGeneratedInvites(newInvites);
-    }, 1700);
+        volunteerName: 'Village Volunteer V. (Synthetic)',
+      },
+      {
+        id: `INV-${newId}-N2`,
+        claimId: newId,
+        role: 'neighbour',
+        label: 'Neighbour Witness #2',
+        code: mkCode(),
+        expiresAt: expires,
+        consumed: false,
+        claimantLabel: farmerName,
+        volunteerName: 'Village Volunteer V. (Synthetic)',
+      },
+      {
+        id: `INV-${newId}-OFF`,
+        claimId: newId,
+        role: 'officer',
+        label: 'Village Official Attester',
+        code: mkCode(),
+        expiresAt: expires,
+        consumed: false,
+        claimantLabel: farmerName,
+        volunteerName: 'Village Volunteer V. (Synthetic)',
+      },
+    ];
+    registerInvites(newInvites);
+    setGeneratedInvites(newInvites);
+    setScanDone(true);
   };
 
   return (
@@ -360,9 +354,9 @@ export function VolunteerIntake() {
               className="mt-0.5 rounded border-amber-400"
             />
             <span>
-              <strong>Explicit Consent (Mandatory):</strong> Farmer confirms synthetic/demo parcel
-              mapping and understands BIFROST organizes evidence only (it does not prove legal title
-              or approve payouts).
+              <strong>Explicit Consent (Mandatory):</strong> Farmer confirms parcel mapping and
+              understands BIFROST organizes evidence only (it does not prove legal title or approve
+              payouts).
             </span>
           </label>
 
@@ -389,7 +383,7 @@ export function VolunteerIntake() {
                 Step 2: Click 4+ Points to Draw Farm Parcel
               </h2>
               <p className="text-xs text-[#475569]">
-                Click corners on the map or use the 1-click demo helper.
+                Click corners on the map or plot a sample Sina floodplain parcel.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -399,7 +393,7 @@ export function VolunteerIntake() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-xs font-semibold text-[#0284C7] hover:bg-sky-100"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Auto-Draw Demo Parcel near Sina River</span>
+                <span>Use Sample Sina Floodplain Plot</span>
               </button>
               <button
                 type="button"
@@ -624,7 +618,7 @@ export function VolunteerIntake() {
                   }}
                   className="w-full py-2 rounded-lg bg-[#0F172A] text-white text-[11px] font-semibold hover:bg-slate-800"
                 >
-                  Test Invite in Mobile Attest →
+                  Open in Mobile Attest →
                 </button>
               </div>
             ))}

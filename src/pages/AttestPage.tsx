@@ -8,7 +8,7 @@ const COPY = {
     header: 'Witness Statement',
     sub: 'High-contrast daylight rural attestation',
     codeLabel: '6-Digit Single-Use Code',
-    autoFill: 'Auto-Fill Demo Code',
+    autoFill: 'Fill Pending Code',
     usedTitle: 'One-Time Link Already Used',
     usedBody: 'This single-use witness token has already been consumed and sealed into the SHA-256 ledger.',
     q1: '1. Your Name (Synthetic)',
@@ -21,14 +21,14 @@ const COPY = {
     no: 'No',
     consent: 'I confirm this witness statement is true to my direct observation.',
     submit: 'Submit Witness Statement',
-    invalidErr: 'Code not found. Use Auto-Fill Demo Code or generate from Field Intake.',
+    invalidErr: 'Code not found. Enter a valid 6-digit single-use code or generate invites in Field Intake.',
     sodErr: 'Separation-of-duties blocked: claimant or intake volunteer cannot attest here.',
   },
   mr: {
     header: 'आपण साक्ष देत आहात',
     sub: 'ग्रामीण मोबाईल साक्ष नोंदणी (मराठी / English)',
     codeLabel: '६-अंकी एक-वेळ कोड',
-    autoFill: 'डेमो कोड भरा',
+    autoFill: 'कोड भरा',
     usedTitle: 'One-Time Link Already Used',
     usedBody: 'हा एक-वेळ साक्ष कोड आधीच वापरला गेला आहे आणि SHA-256 नोंदीत सुरक्षित आहे.',
     q1: '१. तुमचे नाव (कृत्रिम)',
@@ -41,7 +41,7 @@ const COPY = {
     no: 'नाही',
     consent: 'मी माझ्या प्रत्यक्ष निरीक्षणावरून ही साक्ष खरी असल्याचे प्रमाणित करतो.',
     submit: 'साक्ष नोंदवा (Submit)',
-    invalidErr: 'कोड सापडला नाही. कृपया डेमो कोड भरा.',
+    invalidErr: 'कोड सापडला नाही. कृपया वैध ६-अंकी कोड भरा.',
     sodErr: 'कर्तव्य-विभाजन नियम: दावेदार किंवा स्वयंसेवक स्वतः साक्ष देऊ शकत नाही.',
   },
 };
@@ -50,12 +50,12 @@ export function AttestPage() {
   const { invites, activeInviteCode, consumeInvite, claims } = useApp();
 
   const [lang, setLang] = useState<'mr' | 'en'>('mr');
-  const [code, setCode] = useState<string>(activeInviteCode || '482915');
+  const [code, setCode] = useState<string>(activeInviteCode || '482916');
   const [name, setName] = useState('Neighbour Witness 2 (Synthetic)');
   const [relation, setRelation] = useState('Adjacent Plot Neighbour');
-  const [cropSeen, setCropSeen] = useState('Soybean / Tur');
+  const [cropSeen, setCropSeen] = useState('Tur (Pigeon Pea)');
   const [observation, setObservation] = useState(
-    'Standing floodwater from Sina River observed on Sep 24; crop lodged.'
+    'Standing floodwater from Sina River observed on Sep 30; crop submerged.'
   );
   const [isRelative, setIsRelative] = useState<'No' | 'Yes'>('No');
   const [consent, setConsent] = useState(true);
@@ -97,10 +97,13 @@ export function AttestPage() {
       return;
     }
 
-    const updatedClaim = claims.find((c) => c.id === result.claimId);
+    const currentClaim = claims.find((c) => c.id === result.claimId);
+    const liveScore = currentClaim
+      ? Math.min(100, currentClaim.scoreResult.score + 5)
+      : 85;
     setToast({
       claimId: result.claimId,
-      score: updatedClaim ? updatedClaim.scoreResult.score : 85,
+      score: liveScore,
     });
     setTimeout(() => setToast(null), 4500);
   };

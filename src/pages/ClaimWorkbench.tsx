@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowRight,
   CheckCircle2,
   FileCheck2,
   ShieldAlert,
@@ -26,8 +27,12 @@ export function ClaimWorkbench() {
     claims,
     selectedClaim,
     setSelectedClaimId,
+    setActiveRoute,
+    setActiveInviteCode,
+    invites,
     ledgers,
     appendLedgerEvent,
+    recordOfficerDecision,
   } = useApp();
 
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -36,19 +41,18 @@ export function ClaimWorkbench() {
     useState<OfficerDecisionOption>('Approve for Further Action');
   const [decisionReason, setDecisionReason] = useState('');
   const [decisionSaved, setDecisionSaved] = useState<string | null>(null);
+  const [decisionError, setDecisionError] = useState<string | null>(null);
   const qrCanvasWrapperRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const onSealPreview = (e: Event) => {
-      const open = (e as CustomEvent<{ open: boolean }>).detail?.open ?? true;
-      setPreviewOpen(open);
-    };
-    window.addEventListener('bifrost:open-seal-preview', onSealPreview);
-    return () => window.removeEventListener('bifrost:open-seal-preview', onSealPreview);
-  }, []);
 
   const chain = ledgers[selectedClaim.id] ?? [];
   const headHash = chain.length > 0 ? chain[chain.length - 1].hash : 'INITIALIZING';
+
+  const latestPassDate =
+    selectedClaim.sarPasses[selectedClaim.sarPasses.length - 1]?.date ?? '2025-09-24';
+
+  const pendingNeighbourInvite = invites.find(
+    (inv) => inv.claimId === selectedClaim.id && inv.role === 'neighbour' && !inv.consumed
+  );
 
   const officerAttests = selectedClaim.attestations.filter((a) => a.role === 'officer');
   const neighbourAttests = selectedClaim.attestations.filter((a) => a.role === 'neighbour');
@@ -88,18 +92,14 @@ export function ClaimWorkbench() {
 
   const handleRecordDecision = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!decisionReason.trim()) return;
-    await appendLedgerEvent(selectedClaim.id, {
-      eventType: 'OFFICER_DECISION_RECORDED',
-      actor: 'Authorised Officer',
-      summary: `Officer Decision: ${decisionAction} — Reason: ${decisionReason.trim()}`,
-      metadata: {
-        decision: decisionAction,
-      },
-    });
+    if (decisionReason.trim().length < 5) {
+      setDecisionError('Written officer reason must be at least 5 characters.');
+      return;
+    }
+    setDecisionError(null);
+    await recordOfficerDecision(selectedClaim.id, decisionAction, decisionReason.trim());
     setDecisionSaved(`${decisionAction} recorded in SHA-256 ledger.`);
     setDecisionReason('');
-    setTimeout(() => setDecisionSaved(null), 4000);
   };
 
   return (
@@ -156,7 +156,7 @@ export function ClaimWorkbench() {
                 </p>
               </div>
               <span className="font-mono text-[11px] px-2.5 py-1 rounded-md bg-sky-50 border border-sky-200 text-[#0284C7] font-semibold">
-                Water on 24 Sep pass: {selectedClaim.sarWaterSharePct}%
+                Water on {latestPassDate} pass: {selectedClaim.sarWaterSharePct}%
               </span>
             </div>
 
@@ -242,7 +242,22 @@ export function ClaimWorkbench() {
                     <p className="text-[#475569] leading-snug">{neighbourAttests[1].note}</p>
                   </>
                 ) : (
-                  <div className="text-[#D97706] font-mono">2nd witness needed</div>
+                  <div className="space-y-2">
+                    <div className="text-[#D97706] font-mono">2nd witness needed</div>
+                    {pendingNeighbourInvite && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveInviteCode(pendingNeighbourInvite.code);
+                          setActiveRoute('attest');
+                        }}
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0F172A] text-white text-[10px] font-semibold hover:bg-slate-800"
+                      >
+                        <span>Attest ({pendingNeighbourInvite.code})</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
 
@@ -295,7 +310,7 @@ export function ClaimWorkbench() {
               className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bifrost-spectral-bar text-white text-xs font-bold shadow-sm hover:opacity-95 transition-opacity"
             >
               <FileCheck2 className="w-4 h-4" />
-              <span>Generate Sealed Draft Packet (PDF + QR)</span>
+              <span>Generate Draft Claim Packet (PDF + QR)</span>
             </button>
 
             <form
@@ -338,7 +353,23 @@ export function ClaimWorkbench() {
                 Record Officer Decision to SHA-256 Ledger
               </button>
 
-              {decisionSaved && (
+              {decisionError && (
+                <div className="p-2 rounded-lg bg-red-50 border border-red-200 text-[11px] text-[#DC2626]">
+                  {decisionError}
+                </div>
+              )}
+
+              {selectedClaim.decisionOutcome && (
+                <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-[#0F172A] space-y-0.5">
+                  <div className="font-semibold text-[#059669] flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>Recorded Decision: {selectedClaim.decisionOutcome}</span>
+                  </div>
+                  <p className="text-[11px] text-[#475569]">{selectedClaim.decisionReason}</p>
+                </div>
+              )}
+
+              {decisionSaved && !selectedClaim.decisionOutcome && (
                 <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-[#059669] flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{decisionSaved}</span>
@@ -352,7 +383,7 @@ export function ClaimWorkbench() {
       {/* Hidden QR Canvas for PDF embedding */}
       <div ref={qrCanvasWrapperRef} className="hidden" aria-hidden="true">
         <QRCodeCanvas
-          value={`bifrost-fh3://verify/${selectedClaim.id}?head=${headHash.slice(0, 16)}`}
+          value={`${typeof window !== 'undefined' ? window.location.origin : ''}/verify/${selectedClaim.id}`}
           size={160}
         />
       </div>

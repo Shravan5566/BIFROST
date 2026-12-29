@@ -60,10 +60,6 @@ interface AppContextValue {
   ledgers: Record<string, LedgerEntry[]>;
   verifications: Record<string, ChainVerificationResult>;
   ledgersReady: boolean;
-  demoOpen: boolean;
-  setDemoOpen: (open: boolean) => void;
-  metricsOpen: boolean;
-  setMetricsOpen: (open: boolean) => void;
   updateEvidence: (
     claimId: string,
     key: EvidenceKey,
@@ -73,6 +69,8 @@ interface AppContextValue {
   addAttestation: (claimId: string, attestation: AttestationRecord) => Promise<void>;
   toggleBlockingFlag: (claimId: string, flag: BlockingFlag) => Promise<void>;
   addFieldClaim: (claim: SyntheticClaim) => Promise<void>;
+  recordOfficerDecision: (claimId: string, outcome: string, reason: string) => Promise<void>;
+  resetState: () => Promise<void>;
   appendLedgerEvent: (claimId: string, payload: Omit<LedgerPayload, 'claimId' | 'timestamp'>) => Promise<void>;
   tamperClaimLedger: (claimId: string, rowIndex: number, summaryPatch: string) => Promise<void>;
   restoreClaimLedger: (claimId: string) => Promise<void>;
@@ -146,26 +144,38 @@ async function buildInitialLedgerForClaim(claim: SyntheticClaim): Promise<Ledger
   return chain;
 }
 
-export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [rawClaims, setRawClaims] = useState<SyntheticClaim[]>(SYNTHETIC_SOLAPUR_CLAIMS);
-  const [selectedClaimId, setSelectedClaimId] = useState<string>('CLM-009');
-  const [activeRoute, setActiveRoute] = useState<AppRoute>('overview');
-  const [language, setLanguage] = useState<Language>('en');
-  const [fontScale, setFontScale] = useState<FontScale>('md');
-  const [customWeights, setCustomWeights] = useState<WeightMap>(DEFAULT_WEIGHTS);
-  const [ledgers, setLedgers] = useState<Record<string, LedgerEntry[]>>({});
-  const [verifications, setVerifications] = useState<Record<string, ChainVerificationResult>>({});
-  const [ledgersReady, setLedgersReady] = useState<boolean>(false);
-  const [demoOpen, setDemoOpen] = useState<boolean>(false);
-  const [metricsOpen, setMetricsOpen] = useState<boolean>(false);
-  const [invites, setInvites] = useState<WitnessInvite[]>([
+const STORAGE_KEY = 'bifrost_fh3_v1';
+
+interface PersistedState {
+  rawClaims?: SyntheticClaim[];
+  selectedClaimId?: string;
+  customWeights?: WeightMap;
+  invites?: WitnessInvite[];
+  activeInviteCode?: string;
+  ledgers?: Record<string, LedgerEntry[]>;
+}
+
+function createDefaultInvites(): WitnessInvite[] {
+  const expiresAt = new Date(Date.now() + 72 * 3600 * 1000).toISOString();
+  return [
+    {
+      id: 'INV-009-N2',
+      claimId: 'CLM-009',
+      role: 'neighbour',
+      label: 'Neighbour Witness #2 (CLM-009)',
+      code: '482916',
+      expiresAt,
+      consumed: false,
+      claimantLabel: 'Farmer B (Synthetic)',
+      volunteerName: 'Village Volunteer V. (Synthetic)',
+    },
     {
       id: 'INV-031-N2',
       claimId: 'CLM-031',
       role: 'neighbour',
-      label: 'Neighbour Witness #2',
+      label: 'Neighbour Witness #2 (CLM-031)',
       code: '482915',
-      expiresAt: new Date(Date.now() + 72 * 3600 * 1000).toISOString(),
+      expiresAt,
       consumed: false,
       claimantLabel: 'Farmer C (Synthetic)',
       volunteerName: 'Village Volunteer V. (Synthetic)',
@@ -176,13 +186,129 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       role: 'officer',
       label: 'Village Official Attester',
       code: '739204',
-      expiresAt: new Date(Date.now() + 72 * 3600 * 1000).toISOString(),
+      expiresAt,
       consumed: false,
       claimantLabel: 'Farmer C (Synthetic)',
       volunteerName: 'Village Volunteer V. (Synthetic)',
     },
-  ]);
-  const [activeInviteCode, setActiveInviteCode] = useState<string>('482915');
+  ];
+}
+
+function loadPersistedState(): PersistedState | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as PersistedState;
+  } catch {
+    return null;
+  }
+}
+
+function parseRouteFromPath(pathname: string): {
+  route: AppRoute;
+  claimId?: string;
+  inviteCode?: string;
+} {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/queues') return { route: 'queues' };
+  if (clean === '/intake') return { route: 'intake' };
+  if (clean.startsWith('/claims/')) {
+    const id = decodeURIComponent(clean.slice('/claims/'.length));
+    return { route: 'workbench', claimId: id || undefined };
+  }
+  if (clean === '/claims' || clean === '/workbench') return { route: 'workbench' };
+  if (clean.startsWith('/attest/')) {
+    const token = decodeURIComponent(clean.slice('/attest/'.length));
+    return { route: 'attest', inviteCode: token || undefined };
+  }
+  if (clean === '/attest') return { route: 'attest' };
+  if (clean.startsWith('/verify/')) {
+    const id = decodeURIComponent(clean.slice('/verify/'.length));
+    return { route: 'verify', claimId: id || undefined };
+  }
+  if (clean === '/verify') return { route: 'verify' };
+  return { route: 'overview' };
+}
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+  const initialPersisted = useMemo(() => loadPersistedState(), []);
+  const initialUrl = useMemo(
+    () =>
+      typeof window !== 'undefined'
+        ? parseRouteFromPath(window.location.pathname)
+        : { route: 'overview' as AppRoute },
+    []
+  );
+
+  const [rawClaims, setRawClaims] = useState<SyntheticClaim[]>(
+    () => initialPersisted?.rawClaims ?? SYNTHETIC_SOLAPUR_CLAIMS
+  );
+  const [selectedClaimId, setSelectedClaimIdState] = useState<string>(
+    () => initialUrl.claimId ?? initialPersisted?.selectedClaimId ?? 'CLM-009'
+  );
+  const [activeRoute, setActiveRouteState] = useState<AppRoute>(() => initialUrl.route);
+  const [language, setLanguage] = useState<Language>('en');
+  const [fontScale, setFontScale] = useState<FontScale>('md');
+  const [customWeights, setCustomWeights] = useState<WeightMap>(
+    () => initialPersisted?.customWeights ?? DEFAULT_WEIGHTS
+  );
+  const [ledgers, setLedgers] = useState<Record<string, LedgerEntry[]>>(
+    () => initialPersisted?.ledgers ?? {}
+  );
+  const [verifications, setVerifications] = useState<Record<string, ChainVerificationResult>>({});
+  const [ledgersReady, setLedgersReady] = useState<boolean>(false);
+  const [invites, setInvites] = useState<WitnessInvite[]>(
+    () => initialPersisted?.invites ?? createDefaultInvites()
+  );
+  const [activeInviteCode, setActiveInviteCode] = useState<string>(
+    () => initialUrl.inviteCode ?? initialPersisted?.activeInviteCode ?? '482916'
+  );
+
+  const setSelectedClaimId = useCallback(
+    (id: string) => {
+      setSelectedClaimIdState(id);
+      if (typeof window !== 'undefined') {
+        if (activeRoute === 'workbench') {
+          window.history.pushState({}, '', `/claims/${id}`);
+        } else if (activeRoute === 'verify') {
+          window.history.pushState({}, '', `/verify/${id}`);
+        }
+      }
+    },
+    [activeRoute]
+  );
+
+  const setActiveRoute = useCallback(
+    (route: AppRoute) => {
+      setActiveRouteState(route);
+      if (typeof window !== 'undefined') {
+        const pathMap: Record<AppRoute, string> = {
+          overview: '/',
+          queues: '/queues',
+          workbench: `/claims/${selectedClaimId}`,
+          intake: '/intake',
+          attest: '/attest',
+          verify: `/verify/${selectedClaimId}`,
+        };
+        const targetPath = pathMap[route];
+        if (window.location.pathname !== targetPath) {
+          window.history.pushState({}, '', targetPath);
+        }
+      }
+    },
+    [selectedClaimId]
+  );
+
+  useEffect(() => {
+    const onPopState = () => {
+      const parsed = parseRouteFromPath(window.location.pathname);
+      setActiveRouteState(parsed.route);
+      if (parsed.claimId) setSelectedClaimIdState(parsed.claimId);
+      if (parsed.inviteCode) setActiveInviteCode(parsed.inviteCode);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   // Sync root font size for A- / A / A+ accessibility scaler
   useEffect(() => {
@@ -190,7 +316,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.style.fontSize = px;
   }, [fontScale]);
 
-  // Initialize real SHA-256 ledgers for every claim on mount
+  // Initialize or verify real SHA-256 ledgers for every claim on mount
   useEffect(() => {
     let cancelled = false;
     async function initAllLedgers() {
@@ -198,8 +324,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const nextVerifications: Record<string, ChainVerificationResult> = {};
 
       await Promise.all(
-        SYNTHETIC_SOLAPUR_CLAIMS.map(async (claim) => {
-          const chain = await buildInitialLedgerForClaim(claim);
+        rawClaims.map(async (claim) => {
+          const existing = initialPersisted?.ledgers?.[claim.id];
+          const chain =
+            existing && existing.length > 0
+              ? existing
+              : await buildInitialLedgerForClaim(claim);
           const check = await verifyChain(chain);
           nextLedgers[claim.id] = chain;
           nextVerifications[claim.id] = check;
@@ -217,6 +347,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       cancelled = true;
     };
   }, []);
+
+  // Persist workspace state to localStorage
+  useEffect(() => {
+    if (!ledgersReady) return;
+    try {
+      const payload: PersistedState = {
+        rawClaims,
+        selectedClaimId,
+        customWeights,
+        invites,
+        activeInviteCode,
+        ledgers,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [ledgersReady, rawClaims, selectedClaimId, customWeights, invites, activeInviteCode, ledgers]);
 
   const claims: EnrichedClaim[] = useMemo(() => {
     return rawClaims.map((claim) => ({
@@ -331,7 +479,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const check = await verifyChain(chain);
     setLedgers((prev) => ({ ...prev, [newClaim.id]: chain }));
     setVerifications((prev) => ({ ...prev, [newClaim.id]: check }));
-    setSelectedClaimId(newClaim.id);
+    setSelectedClaimIdState(newClaim.id);
   }, []);
 
   const tamperClaimLedger = useCallback(
@@ -357,6 +505,58 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     },
     [rawClaims]
   );
+
+  const recordOfficerDecision = useCallback(
+    async (claimId: string, outcome: string, reason: string) => {
+      const cleanReason = reason.trim();
+      const decidedAt = new Date().toISOString();
+      setRawClaims((prev) =>
+        prev.map((c) =>
+          c.id === claimId
+            ? {
+                ...c,
+                decisionOutcome: outcome,
+                decisionReason: cleanReason,
+                decidedAt,
+              }
+            : c
+        )
+      );
+      await appendLedgerEvent(claimId, {
+        eventType: 'OFFICER_DECISION_RECORDED',
+        actor: 'Authorised Officer',
+        summary: `Officer decision recorded: ${outcome} — ${cleanReason}`,
+        metadata: { outcome, decidedAt },
+      });
+    },
+    [appendLedgerEvent]
+  );
+
+  const resetState = useCallback(async () => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    setRawClaims(SYNTHETIC_SOLAPUR_CLAIMS);
+    setSelectedClaimIdState('CLM-009');
+    setCustomWeights(DEFAULT_WEIGHTS);
+    setInvites(createDefaultInvites());
+    setActiveInviteCode('482916');
+
+    const nextLedgers: Record<string, LedgerEntry[]> = {};
+    const nextVerifications: Record<string, ChainVerificationResult> = {};
+    await Promise.all(
+      SYNTHETIC_SOLAPUR_CLAIMS.map(async (claim) => {
+        const chain = await buildInitialLedgerForClaim(claim);
+        const check = await verifyChain(chain);
+        nextLedgers[claim.id] = chain;
+        nextVerifications[claim.id] = check;
+      })
+    );
+    setLedgers(nextLedgers);
+    setVerifications(nextVerifications);
+  }, []);
 
   const registerInvites = useCallback((newInvites: WitnessInvite[]) => {
     setInvites((prev) => [...newInvites, ...prev]);
@@ -427,14 +627,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     ledgers,
     verifications,
     ledgersReady,
-    demoOpen,
-    setDemoOpen,
-    metricsOpen,
-    setMetricsOpen,
     updateEvidence,
     addAttestation,
     toggleBlockingFlag,
     addFieldClaim,
+    recordOfficerDecision,
+    resetState,
     appendLedgerEvent,
     tamperClaimLedger,
     restoreClaimLedger,

@@ -170,11 +170,11 @@ export function Dashboard() {
                 ACTIVE EVENT • {eventMeta.type.toUpperCase()}
               </span>
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0]">
-                Synthetic Demo Data
+                Solapur District Cohort
               </span>
             </div>
             <h1 className="font-display text-lg sm:text-xl font-bold text-[#0F172A]">
-              {eventMeta.title} • {eventMeta.startDate === '2025-09-13' && eventMeta.endDate === '2025-09-28' ? '13–28 Sep 2025' : `${eventMeta.startDate} – ${eventMeta.endDate}`} • Synthetic Village Dataset
+              {eventMeta.title} • {eventMeta.startDate === '2025-09-13' && eventMeta.endDate === '2025-09-28' ? '13–28 Sep 2025' : `${eventMeta.startDate} – ${eventMeta.endDate}`} • Solapur Village Dataset
             </h1>
             <p className="text-xs text-[#475569]">{eventMeta.location}</p>
           </div>
@@ -202,7 +202,7 @@ export function Dashboard() {
             <div className="mt-2 font-display text-3xl font-extrabold text-[#0F172A]">
               <CountUp to={totalClaims} />
             </div>
-            <p className="mt-1 text-xs text-[#475569]">Sina River synthetic cohort</p>
+            <p className="mt-1 text-xs text-[#475569]">Sina River corridor cohort</p>
           </div>
         </SpotlightCard>
 

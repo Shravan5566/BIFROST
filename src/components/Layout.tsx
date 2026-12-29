@@ -1,5 +1,5 @@
 import React from 'react';
-import { BarChart3, Play, ShieldAlert } from 'lucide-react';
+import { RotateCcw, ShieldAlert } from 'lucide-react';
 import { useApp, type AppRoute } from '../context/AppContext';
 import { BifrostLogo } from './ui/BifrostLogo';
 import { RevealText } from './ui/reveal-text';
@@ -21,8 +21,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     setLanguage,
     fontScale,
     setFontScale,
-    setDemoOpen,
-    setMetricsOpen,
+    resetState,
   } = useApp();
 
   return (
@@ -34,8 +33,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <div className="min-h-[32px] bg-[#0F172A] text-white px-4 sm:px-6 py-1 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tracking-wide">
         <span className="truncate">
           {language === 'en'
-            ? 'GOVTECH DECISION-SUPPORT PROTOTYPE • SINA RIVER FLOOD RESPONSE (SYNTHETIC DATA)'
-            : 'शासन निर्णय-सहाय्य प्रणाली • सीना नदी पूर प्रतिसाद (कृत्रिम डेटा)'}
+            ? 'BIFROST FH-3 • SOLAPUR SINA RIVER FLOOD RESPONSE'
+            : 'BIFROST FH-3 • सोलापूर सीना नदी पूर प्रतिसाद'}
         </span>
 
         <div className="flex items-center gap-3 shrink-0">
@@ -94,6 +93,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
               मराठी
             </button>
           </div>
+          <button
+            type="button"
+            onClick={() => void resetState()}
+            title="Reset workspace state"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-700 bg-slate-800/70 text-[10px] font-semibold text-slate-200 hover:bg-slate-700 transition-colors"
+          >
+            <RotateCcw className="w-2.5 h-2.5" />
+            <span>Reset</span>
+          </button>
         </div>
       </div>
 
@@ -131,24 +139,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setMetricsOpen(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E2E8F0] bg-white text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
-            >
-              <BarChart3 className="w-3.5 h-3.5 text-[#0284C7]" />
-              <span>{language === 'en' ? 'Impact & Metrics' : 'प्रभाव आणि मापदंड'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setDemoOpen(true)}
-              className="bifrost-gradient-border inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold text-[#0F172A] shadow-sm hover:shadow transition-all shrink-0"
-            >
-              <Play className="w-3.5 h-3.5 text-[#059669] fill-[#059669]" />
-              <span>{language === 'en' ? 'Run Live Demo' : 'थेट प्रात्यक्षिक'}</span>
-            </button>
+          <div className="hidden xl:flex items-center shrink-0">
+            <span className="px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] font-mono text-[11px] font-medium text-[#475569]">
+              Sentinel-1/2 + SHA-256
+            </span>
           </div>
         </div>
 
@@ -180,7 +174,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <p className="leading-snug">
               {language === 'en' ? (
                 <>
-                  <strong className="font-semibold text-[#0F172A]">DECISION SUPPORT ONLY</strong> — BIFROST organizes geospatial &amp; witness evidence. It never proves legal ownership, approves/rejects compensation, or computes payout amounts. The authorised officer decides.
+                  <strong className="font-semibold text-[#0F172A]">Decision support only</strong> — does not prove legal ownership, approve/reject relief, or calculate payouts. Authorised officer decides.
                 </>
               ) : (
                 <>
@@ -211,7 +205,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-mono text-[#475569]">
             <span>INCURSION 2027 • TRACK 3 FH-3</span>
             <span className="hidden sm:inline">•</span>
-            <span>SINA RIVER FLOOD RESPONSE • SYNTHETIC DEMO</span>
+            <span>SINA RIVER FLOOD RESPONSE • SOLAPUR</span>
             <span className="hidden sm:inline">•</span>
             <span className="text-[#0284C7] font-semibold">
               Hover letters to reveal Earth imagery

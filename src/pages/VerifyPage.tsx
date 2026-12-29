@@ -89,7 +89,7 @@ export function VerifyPage() {
         >
           {claims.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.id} ({c.scoreResult.score}% • {c.village})
+              {c.id} — Completeness {c.scoreResult.score}%
             </option>
           ))}
         </select>
@@ -147,13 +147,13 @@ export function VerifyPage() {
                 tamperClaimLedger(
                   selectedClaim.id,
                   targetTamperIndex,
-                  `[SILENT DB TAMPER] Altered SAR water share from ${selectedClaim.sarWaterSharePct}% to 12% without re-hashing`
+                  `[TAMPER TEST] Altered SAR water share on row #2 without re-hashing`
                 )
               }
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border-2 border-[#DC2626] bg-white text-xs font-bold text-[#DC2626] hover:bg-red-50 transition-colors"
             >
               <Zap className="w-3.5 h-3.5" />
-              <span>Simulate Insider DB Tamper (Mutate Row #2)</span>
+              <span>Test Tamper Detection (Mutate Row #2)</span>
             </button>
 
             <button
@@ -204,7 +204,7 @@ export function VerifyPage() {
               Daily Public GitHub Anchor
             </div>
             <div className="mt-1 font-mono text-xs font-semibold text-[#0284C7]">
-              anchors.txt • Simulated (2025-09-28T23:59Z)
+              anchors.txt • UTC Hash Anchor (Simulated)
             </div>
             <div className="font-mono text-[10px] text-[#475569] truncate">
               merkle_root: {headHash.slice(0, 20)}...
@@ -214,7 +214,7 @@ export function VerifyPage() {
 
         <SpotlightCard className="lg:col-span-3 p-5 flex flex-col items-center justify-center text-center space-y-2">
           <QRCodeSVG
-            value={`bifrost-fh3://verify/${selectedClaim.id}?head=${headHash.slice(0, 16)}`}
+            value={`${typeof window !== 'undefined' ? window.location.origin : ''}/verify/${selectedClaim.id}`}
             size={112}
           />
           <span className="font-mono text-[10px] text-[#475569]">
@@ -276,7 +276,9 @@ export function VerifyPage() {
                     </div>
 
                     <p className="text-[11px] text-[#0F172A] line-clamp-2 leading-snug">
-                      {entry.payload.summary}
+                      {isTamperedNode
+                        ? 'Payload altered after sealing — digest mismatch detected.'
+                        : `Verified ${displayName} record (${entry.payload.timestamp.slice(0, 10)}) • No PII exposed`}
                     </p>
 
                     <div className="pt-2 border-t border-[#E2E8F0] font-mono text-[10px] text-[#475569] space-y-0.5">

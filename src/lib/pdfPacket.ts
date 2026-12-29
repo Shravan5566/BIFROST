@@ -118,8 +118,10 @@ export async function generateSealedPdfPacket(
       y += 5;
     }
   }
+  const latestSarPass = claim.sarPasses[claim.sarPasses.length - 1];
+  const sarPassDate = latestSarPass?.date ?? '2025-09-30';
   doc.text(
-    `- Sentinel-1 SAR (24 Sep pass): ${claim.sarWaterSharePct}% of parcel showing water`,
+    `- Sentinel-1 SAR (pass of ${sarPassDate}): ${claim.sarWaterSharePct}% of parcel showing water`,
     18,
     y
   );
@@ -192,8 +194,16 @@ export async function generateSealedPdfPacket(
   doc.rect(14, y, 182, 28);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
-  doc.text('Officer Signature: ___________________________     Date: _______________', 18, y + 9);
-  doc.text('Written Reason: ____________________________________________________________', 18, y + 20);
+  if (claim.decisionOutcome) {
+    doc.setFont('helvetica', 'bold');
+    doc.text(`Outcome: ${claim.decisionOutcome}`, 18, y + 8);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`Reason: ${(claim.decisionReason ?? '').slice(0, 82)}`, 18, y + 16);
+    doc.text(`Decided At: ${claim.decidedAt ?? ''}   |   Signature: ____________________`, 18, y + 23);
+  } else {
+    doc.text('Officer Signature: ___________________________     Date: _______________', 18, y + 9);
+    doc.text('Written Reason: ____________________________________________________________', 18, y + 20);
+  }
 
   // Footer with QR Code + Hashes
   doc.setDrawColor(226, 232, 240);
@@ -207,16 +217,20 @@ export async function generateSealedPdfPacket(
     doc.text('QR VERIFY', 21, 267);
   }
 
+  const verifyOrigin =
+    typeof window !== 'undefined' && window.location?.origin
+      ? window.location.origin
+      : 'https://bifrost-fh3.vercel.app';
   doc.setFont('courier', 'bold');
   doc.setFontSize(8);
   doc.setTextColor(15, 23, 42);
-  doc.text(`Verify URL: bifrost-fh3://verify/${claim.id}`, 52, 255);
+  doc.text(`Verify URL: ${verifyOrigin}/verify/${claim.id}`, 52, 255);
   doc.setFont('courier', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(71, 85, 105);
   doc.text(`Packet SHA-256: ${packetHash}`, 52, 263);
   doc.text(`Ledger Head:    ${ledgerHeadHash}`, 52, 270);
-  doc.text('Synthetic Demo Data • INCURSION 2027 Track 3 (FH-3)', 52, 278);
+  doc.text('Solapur Sina River FH-3 Case File • INCURSION 2027', 52, 278);
 
   const fileName = `${claim.id}-draft-claim-packet.pdf`;
   doc.save(fileName);

@@ -47,6 +47,9 @@ export interface SyntheticClaim {
   attestations: AttestationRecord[];
   fieldSummary: string;
   isControlParcel?: boolean;
+  decisionOutcome?: string;
+  decisionReason?: string;
+  decidedAt?: string;
 }
 
 const DEFAULT_FLOOD_WINDOW_NDVI = (
@@ -137,24 +140,24 @@ export const SYNTHETIC_SOLAPUR_CLAIMS: SyntheticClaim[] = [
     id: 'CLM-009',
     claimantLabel: 'Farmer B (Synthetic)',
     maskedPhone: '+91 97XXX XX209',
-    village: 'Kolegaon (Synthetic)',
+    village: 'Sina Kolegaon (Synthetic)',
     taluka: 'Mohol',
     district: 'Solapur',
     crop: 'Tur (Pigeon Pea)',
     tenureType: 'Written Lease',
-    areaHectares: 0.84,
+    areaHectares: 1.17,
     waitingDays: 3,
-    centroid: [17.8485, 75.4165],
+    centroid: [18.2155, 75.4795],
     polygon: [
-      [17.8492, 75.4158],
-      [17.8491, 75.4173],
-      [17.8479, 75.4172],
-      [17.8480, 75.4157],
+      [18.2160, 75.4790],
+      [18.2160, 75.4800],
+      [18.2150, 75.4800],
+      [18.2150, 75.4790],
     ],
-    sarWaterSharePct: 74,
+    sarWaterSharePct: 68.1,
     sarPasses: [
-      { date: '2025-09-14', waterSharePct: 39, backscatterDb: -15.9, passId: 'S1A-IW-0914' },
-      { date: '2025-09-24', waterSharePct: 74, backscatterDb: -18.7, passId: 'S1A-IW-0924' },
+      { date: '2025-09-18', waterSharePct: 41.2, backscatterDb: -16.1, passId: 'S1A-IW-0918' },
+      { date: '2025-09-30', waterSharePct: 68.1, backscatterDb: -18.4, passId: 'S1A-IW-0930' },
     ],
     ndviSeries: DEFAULT_FLOOD_WINDOW_NDVI(0.58, null, null, 0.67, 0.23, 0.25),
     evidence: {
@@ -164,7 +167,7 @@ export const SYNTHETIC_SOLAPUR_CLAIMS: SyntheticClaim[] = [
       pre_crop: 'present',
       post_damage: 'present',
       officer_attest: 'present',
-      neighbour_attest: 'present',
+      neighbour_attest: 'partial',
     },
     blockingFlags: [],
     attestations: [
@@ -173,22 +176,22 @@ export const SYNTHETIC_SOLAPUR_CLAIMS: SyntheticClaim[] = [
         role: 'officer',
         name: 'Circle Inspector R. (Synthetic)',
         maskedPhone: '+91 94XXX XX805',
-        timestamp: '2025-09-27T09:20:00Z',
+        timestamp: '2025-10-01T09:20:00Z',
         status: 'verified',
-        note: 'Tenant cultivator verified on site; lease paper not uploaded yet.',
+        note: 'Tenant cultivator verified on site; formal lease paper not uploaded yet.',
       },
       {
         id: 'ATT-009-N1',
         role: 'neighbour',
         name: 'Neighbour Plot 08 (Synthetic)',
         maskedPhone: '+91 98XXX XX311',
-        timestamp: '2025-09-27T14:05:00Z',
+        timestamp: '2025-10-01T14:05:00Z',
         status: 'verified',
-        note: 'Confirmed tenant cultivation for 2025 Kharif.',
+        note: 'Confirmed Kharif Tur cultivation before flood.',
       },
     ],
     fieldSummary:
-      'Tenant farmer missing formal tenure paper (85% score). 74% SAR water share on Sep 24 pass; 2 August optical dates cloud-masked.',
+      'Flagship tenant parcel (1.17 ha, Sina Kolegaon) missing formal lease paper. 68.1% Sentinel-1 SAR water on pass of 2025-09-30; 2 August optical dates cloud-masked; Neighbour #2 pending (code 482916).',
   },
   {
     id: 'CLM-031',
@@ -340,19 +343,19 @@ export const SYNTHETIC_SOLAPUR_CLAIMS: SyntheticClaim[] = [
     district: 'Solapur',
     crop: 'Sorghum (Jowar)',
     tenureType: 'Registered 7/12',
-    areaHectares: 1.05,
+    areaHectares: 1.20,
     waitingDays: 1,
-    centroid: [17.8615, 75.4310],
+    centroid: [17.810, 75.735],
     polygon: [
-      [17.8622, 75.4302],
-      [17.8621, 75.4318],
-      [17.8608, 75.4317],
-      [17.8609, 75.4301],
+      [17.8105, 75.7344],
+      [17.8105, 75.7356],
+      [17.8095, 75.7356],
+      [17.8095, 75.7344],
     ],
-    sarWaterSharePct: 0,
+    sarWaterSharePct: 0.0,
     sarPasses: [
-      { date: '2025-09-14', waterSharePct: 0, backscatterDb: -10.4, passId: 'S1A-IW-0914' },
-      { date: '2025-09-24', waterSharePct: 0, backscatterDb: -10.2, passId: 'S1A-IW-0924' },
+      { date: '2025-09-18', waterSharePct: 0.0, backscatterDb: -10.4, passId: 'S1A-IW-0918' },
+      { date: '2025-09-30', waterSharePct: 0.0, backscatterDb: -10.2, passId: 'S1A-IW-0930' },
     ],
     ndviSeries: DEFAULT_FLOOD_WINDOW_NDVI(0.55, 0.59, 0.61, 0.60, 0.59, 0.58),
     evidence: {

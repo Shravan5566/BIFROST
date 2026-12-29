@@ -2,8 +2,6 @@ import { lazy, Suspense } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AppProvider, useApp } from './context/AppContext';
 import { Layout } from './components/Layout';
-import { DemoDirector } from './components/DemoDirector';
-import { BootSplash } from './components/BootSplash';
 import { Overview } from './pages/Overview';
 
 const Dashboard = lazy(() =>
@@ -20,9 +18,6 @@ const AttestPage = lazy(() =>
 );
 const VerifyPage = lazy(() =>
   import('./pages/VerifyPage').then((m) => ({ default: m.VerifyPage }))
-);
-const MetricsModal = lazy(() =>
-  import('./components/MetricsModal').then((m) => ({ default: m.MetricsModal }))
 );
 
 function RouteFallback() {
@@ -74,14 +69,9 @@ function RouteView() {
 export function App() {
   return (
     <AppProvider>
-      <BootSplash />
       <Layout>
         <RouteView />
       </Layout>
-      <DemoDirector />
-      <Suspense fallback={null}>
-        <MetricsModal />
-      </Suspense>
     </AppProvider>
   );
 }

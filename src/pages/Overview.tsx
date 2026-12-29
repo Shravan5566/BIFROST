@@ -250,18 +250,18 @@ function ConvergenceGraphic() {
 
           <div className="flex items-center gap-3.5 bg-white p-3 rounded-xl border border-[#E2E8F0]">
             <div className="p-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] shrink-0">
-              <QRCodeSVG value="BIFROST-FH3:CLM-014:SHA256-SEALED" size={62} level="L" />
+              <QRCodeSVG value="BIFROST-FH3:CLM-009:SHA256-SEALED" size={62} level="L" />
             </div>
             <div className="min-w-0 space-y-1">
               <div className="font-display text-sm font-bold text-[#0F172A] truncate">
                 Draft Claim Dossier
               </div>
               <div className="font-mono text-[11px] text-[#475569] truncate">
-                CLM-014 • 1.12 ha Soybean
+                CLM-009 • 1.17 ha Tur (Sina Kolegaon)
               </div>
               <div className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#059669]">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                100% Evidence Ready
+                80% Evidence Ready • 68.1% SAR Water
               </div>
             </div>
           </div>
@@ -280,7 +280,7 @@ function ConvergenceGraphic() {
 }
 
 export function Overview() {
-  const { setActiveRoute, setDemoOpen } = useApp();
+  const { setActiveRoute, setSelectedClaimId } = useApp();
 
   return (
     <div className="space-y-6">
@@ -310,11 +310,14 @@ export function Overview() {
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => setDemoOpen(true)}
+                onClick={() => {
+                  setSelectedClaimId('CLM-009');
+                  setActiveRoute('workbench');
+                }}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bifrost-spectral-bar text-white text-xs sm:text-sm font-bold shadow-sm hover:opacity-95 transition-opacity"
               >
                 <Play className="w-3.5 h-3.5 fill-white" />
-                <span>Start Interactive Judge Demo</span>
+                <span>Inspect Flagship Case (CLM-009)</span>
               </button>
 
               <button

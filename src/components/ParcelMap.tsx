@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Layers, Radar, RefreshCw } from 'lucide-react';
+import { Layers, RefreshCw } from 'lucide-react';
 import { MapContainer, Polygon, Polyline, Popup, TileLayer, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { EnrichedClaim } from '../context/AppContext';
@@ -15,13 +14,6 @@ const SINA_RIVER_CORRIDOR: [number, number][] = [
   [17.855, 75.423],
   [17.860, 75.428],
   [17.865, 75.433],
-];
-
-const PIPELINE_STEPS = [
-  'Cloud Score+ Mask',
-  'Sentinel-2 Median NDVI',
-  'Sentinel-1 VV -16 dB',
-  'JRC Permanent Water Mask',
 ];
 
 function MapRecenter({ center }: { center: [number, number] }) {
@@ -52,23 +44,13 @@ export function ParcelMap({
   const [splitPct, setSplitPct] = useState<number>(50);
   const [dragging, setDragging] = useState<boolean>(false);
   const [scanning, setScanning] = useState<boolean>(false);
-  const [scanStep, setScanStep] = useState<number>(0);
 
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const onSweep = () => {
-      setMode('split');
-      setSplitPct(20);
-      setTimeout(() => setSplitPct(82), 600);
-      setTimeout(() => setSplitPct(50), 1400);
-    };
-    window.addEventListener('bifrost:split-sweep', onSweep);
-    return () => window.removeEventListener('bifrost:split-sweep', onSweep);
-  }, []);
-
   const preFloodNdvi =
     selectedClaim.ndviSeries.find((p) => p.date === '2025-09-06')?.ndvi ?? 0.74;
+  const latestPassDate =
+    selectedClaim.sarPasses[selectedClaim.sarPasses.length - 1]?.date ?? '2025-09-24';
 
   const updateSplitFromClientX = (clientX: number) => {
     if (!containerRef.current) return;
@@ -99,16 +81,11 @@ export function ParcelMap({
   const handleTriggerScan = async () => {
     if (scanning) return;
     setScanning(true);
-    setScanStep(0);
-    const interval = setInterval(() => {
-      setScanStep((prev) => (prev < PIPELINE_STEPS.length - 1 ? prev + 1 : prev));
-    }, 420);
-
-    setTimeout(async () => {
-      clearInterval(interval);
-      setScanning(false);
+    try {
       await onReRunAnalysis?.();
-    }, 1800);
+    } finally {
+      setScanning(false);
+    }
   };
 
   const tileUrl =
@@ -313,7 +290,7 @@ export function ParcelMap({
               Pre-Flood NDVI: {preFloodNdvi.toFixed(2)} (Healthy Crop)
             </div>
             <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-white/95 border border-sky-200 shadow-sm font-mono text-[11px] font-semibold text-[#0284C7]">
-              Share of parcel showing water on pass of 24 Sep: {selectedClaim.sarWaterSharePct}%
+              Share of parcel showing water on pass of {latestPassDate}: {selectedClaim.sarWaterSharePct}%
             </div>
 
             {/* Draggable Vertical Divider Handle */}
@@ -335,24 +312,6 @@ export function ParcelMap({
             </div>
           </div>
         )}
-
-        {/* 1.8s Laser-Sweep Animation & Processing Steps */}
-        <AnimatePresence>
-          {scanning && (
-            <div className="absolute inset-0 z-[450] pointer-events-none">
-              <motion.div
-                initial={{ top: '0%' }}
-                animate={{ top: '100%' }}
-                transition={{ duration: 1.75, ease: 'easeInOut' }}
-                className="absolute inset-x-0 h-1 bifrost-spectral-bar shadow-[0_0_18px_rgba(2,132,199,0.8)]"
-              />
-              <div className="absolute bottom-3 left-3 px-3 py-1.5 rounded-lg bg-[#0F172A]/90 text-white font-mono text-[11px] flex items-center gap-2 shadow-md">
-                <Radar className="w-3.5 h-3.5 text-sky-400 animate-pulse" />
-                <span>{PIPELINE_STEPS[scanStep]}</span>
-              </div>
-            </div>
-          )}
-        </AnimatePresence>
       </div>
     </div>
   );
