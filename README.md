@@ -1,97 +1,117 @@
 <p align="center">
-  <img src="./public/bifrost-logo.png" alt="BIFROST" width="210" />
+  <img src="./public/bifrost-logo.png" alt="BIFROST" width="220" />
 </p>
 
+<h3 align="center">Disaster Compensation Claim Reconstruction Using Geospatial Evidence</h3>
+
 <p align="center">
-  <strong>Disaster Compensation Claim Reconstruction Using Geospatial Evidence</strong><br />
   <sub>INCURSION 2027 · Track 3 (FH-3) · Multi-Region India Decision Support (Floods &amp; Agricultural Fires)</sub>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/React-19-0284C7?style=flat-square" alt="React 19" />
-  <img src="https://img.shields.io/badge/TypeScript-7-0F172A?style=flat-square" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Three.js-WebGL-059669?style=flat-square" alt="Three.js" />
-  <img src="https://img.shields.io/badge/Leaflet-Satellite-0284C7?style=flat-square" alt="Leaflet" />
+  <a href="https://bifrost-puce-one.vercel.app/">
+    <img src="https://img.shields.io/badge/LIVE_DEMO-bifrost--puce--one.vercel.app-059669?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Deployment" />
+  </a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/React-19-0284C7?style=flat-square&logo=react&logoColor=white" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-7-0F172A?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Three.js-WebGL-059669?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js" />
+  <img src="https://img.shields.io/badge/Leaflet-Satellite-0284C7?style=flat-square&logo=leaflet&logoColor=white" alt="Leaflet" />
   <img src="https://img.shields.io/badge/SHA--256-WebCrypto-D97706?style=flat-square" alt="SHA-256 WebCrypto" />
 </p>
 
----
+<br />
 
 > **Decision Support Only:** BIFROST organizes satellite observations and witness attestations into tamper-evident draft dossiers. It **never** proves legal ownership, approves or rejects relief claims, or computes payout amounts. **The authorised officer decides.**
 
 ---
 
-## Current Capabilities
+## Live Deployment
 
-- **Interactive 3D Terrain Diorama (`Three.js`)** — Daylight WebGL farmland slab on `/` featuring a sculpted river channel, upland ridge, orbiting Sentinel satellite scanning cone, `Flood · SAR` / `Fire · FIRMS` mode switch, timeline scrubber (`0–100%`), and 3D witness attestation pins.
-- **Before / After Satellite Split-Scan (`Esri Imagery + Canvas Rasters`)** — Draggable split comparator on `/` and inside the Claim Workbench comparing natural optical Sentinel-2 NDVI canopy (`BEFORE`) against dark monochrome Sentinel-1 C-band SAR backscatter with shoreline-contoured floodwater or NASA FIRMS burn-scar hotspots (`AFTER`).
-- **Ripple-Animated Verification QR Codes (`uqr` + `jsPDF`)** — Every live QR code ripples into view on screen and encodes real verification/attestation routes (`/verify/:id`, `/attest/:code`), paired with one-click 1-page institutional PDF dossier export.
-- **Fairness-First Dual Queues & Deterministic Scoring** — Separates `Review Queue` (completeness descending) from `Field-Help Queue` (longest wait descending) so undocumented tenant farmers are routed to field assistance rather than rejected; transparent live rule-weight sliders with zero black-box ML.
-- **Bilingual Community Intake & Hash-Chained Audit Ledger** — 4-step guided parcel intake with overlap checks, single-use `मराठी | English` witness invites, and a browser WebCrypto `SHA-256` append-only event chain with interactive row-tamper testing.
-
----
-
-## Quick Setup
-
-### Prerequisites
-- **Node.js** `18+` (`20+` recommended)
-- **npm** `9+`
-
-### Run Locally
-
-```powershell
-# 1. Clone the repository
-git clone https://github.com/Shravan5566/BIFROST.git
-cd BIFROST
-
-# 2. Install dependencies
-npm install
-
-# 3. Start the Vite dev server
-npm run dev
-```
-
-Open **`http://localhost:5173`**.
-
-### Scripts
-
-| Command | Purpose |
-| :--- | :--- |
-| `npm run dev` | Start Vite dev server with HMR |
-| `npm run build` | Type-check (`tsc -b`) and build production bundle to `dist/` |
-| `npm run preview` | Preview the production `dist/` build locally |
-| `npm run lint` | Run Oxlint across `src/` |
+| Entry Point | Direct URL | Access |
+| :--- | :--- | :--- |
+| **Landing & 3D Diorama** | [bifrost-puce-one.vercel.app](https://bifrost-puce-one.vercel.app/) | Public |
+| **Role Sign-In Portal** | [bifrost-puce-one.vercel.app/login](https://bifrost-puce-one.vercel.app/login) | Public |
+| **Bilingual Witness Invite (`482916`)** | [bifrost-puce-one.vercel.app/attest/demo-n2-token](https://bifrost-puce-one.vercel.app/attest/demo-n2-token) | Public Token |
+| **QR & SHA-256 Verifier** | [bifrost-puce-one.vercel.app/verify/CLM-009](https://bifrost-puce-one.vercel.app/verify/CLM-009) | Signed-In Roles |
 
 ---
 
-## Role Access & Demo Accounts
+## What's New & Core Capabilities
 
-Open **`/login`** (or click **Sign In to Governance Portal** on `/`) to sign in manually or via 1-click **Quick Demo Role Access**:
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>1. Interactive 3D Terrain Diorama</h4>
+      Daylight <code>Three.js</code> farmland slab with sculpted river channel, upland ridge, orbiting Sentinel satellite scanning cone, <code>Flood · SAR</code> / <code>Fire · FIRMS</code> switcher, timeline scrubber (<code>0–100%</code>), and 3D witness pins.
+    </td>
+    <td width="50%" valign="top">
+      <h4>2. Before / After Satellite Split-Scan</h4>
+      Draggable split comparator on <code>/</code> and inside the Officer Workbench comparing natural Sentinel-2 optical NDVI canopy against monochrome C-band Sentinel-1 SAR floodwater or NASA FIRMS burn scars.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>3. Ripple QR Codes &amp; Sealed PDF</h4>
+      Live canvas QR codes (<code>uqr</code>) arrive with a ripple transition and encode direct routes (<code>/verify/:id</code>, <code>/attest/:code</code>), paired with 1-page <code>jsPDF</code> dossier export.
+    </td>
+    <td width="50%" valign="top">
+      <h4>4. Fairness Queues &amp; SHA-256 Audit</h4>
+      Dual triage (<code>Review Queue</code> + <code>Field-Help Queue</code>), transparent live rule-weight sliders (zero ML), bilingual <code>मराठी | English</code> witness forms, and interactive row-tamper testing.
+    </td>
+  </tr>
+</table>
 
-| Role | Email | Password | Default Route & Scope |
+---
+
+## Demo Roles & Credentials
+
+Open [`/login`](https://bifrost-puce-one.vercel.app/login) and use either credentials below or **Quick Demo Role Access**:
+
+| Role | Email | Password | Workspace Scope |
 | :--- | :--- | :--- | :--- |
-| **District Admin** | `admin.solapur@bifrost.gov.in` | `admin123` | `/admin` · District benchmarks, 3-season NDVI insights, queues (read-only on decisions), field tools, verifier |
-| **Authorised Officer** | `officer.mohol@bifrost.gov.in` | `officer123` | `/queues` · Triage queues, Split-Scan Claim Workbench, rule weights, PDF+QR sealing, formal decisions |
-| **Farmer / Volunteer** | `farmer.kolegaon@bifrost.gov.in` | `farmer123` | `/farmer` · Plain-language claim status, 4-step parcel intake, bilingual `मराठी / EN` witness attestation |
+| **District Admin** | `admin.solapur@bifrost.gov.in` | `admin123` | `/admin` · Pilot benchmarks, 3-season NDVI insights, read-only queues & verifier |
+| **Authorised Officer** | `officer.mohol@bifrost.gov.in` | `officer123` | `/queues` · Split-Scan Workbench, rule weights, PDF+QR sealing, formal decisions |
+| **Farmer / Volunteer** | `farmer.kolegaon@bifrost.gov.in` | `farmer123` | `/farmer` · Plain-language status, 4-step parcel intake, `मराठी / EN` attestations |
 
-**Unauthenticated Routes:** `/` (Overview), `/login`, and `/attest/:token` (direct single-use invite links such as `/attest/demo-n2-token`).  
-**Signed-In Shared Verification Route:** `/verify` and `/verify/:packetId`.
-
-> All records (`CLM-009`, `CLM-044`, `CLM-022`, etc.) use strictly synthetic persona labels, masked phone numbers, and sample Solapur / Assam / Vidarbha datasets stored locally in browser `localStorage` (`bifrost_fh3_v1`, `bifrost_auth_v1`).
+<sub>Synthetic sample cohorts only (`Solapur MH Flood`, `Morigaon Assam Flood`, `Yavatmal Vidarbha Fire`), persisted cleanly in browser <code>localStorage</code>. Zero real Aadhaar or PII.</sub>
 
 ---
 
 ## Walkthrough Order
 
-1. **Overview (`/`):** Rotate the 3D `GeoTerrainDiorama` (switch `Flood · SAR` / `Fire · FIRMS`, scrub the timeline) and drag the **Before / After Satellite Parcel Scan** divider below the pipeline.
-2. **District Admin (`/admin`):** Compare **Manual Paper Baseline vs. BIFROST** metrics and switch regional cohorts in the **Multi-Season NDVI Chart**.
-3. **Officer Workbench (`/queues` → `CLM-009`):** Inspect the synced Leaflet **Before / After Split-Scan** (`68.1%` SAR water on `2025-09-30`), August cloud-masked `null` gaps, live rule-weight sliders, and **Generate Draft Claim Packet (PDF + QR)**.
-4. **Bilingual Attestation (`/attest/demo-n2-token`):** Submit Neighbour #2's `मराठी | English` statement using code **`482916`** to update `CLM-009` live (`80%` → `85%`) and seal a new SHA-256 block.
-5. **QR & Tamper Verifier (`/verify/CLM-009`):** Trigger **Mutate Row #2** to observe the SHA-256 chain fracture, then **Restore Verified Ledger**.
+1. **Overview ([`/`](https://bifrost-puce-one.vercel.app/))** — Drag to rotate the 3D `GeoTerrainDiorama`, toggle `Flood · SAR` / `Fire · FIRMS`, and slide the **Before / After Satellite Parcel Scan** below the pipeline.
+2. **District Admin (`/admin`)** — Compare **Manual Baseline vs. BIFROST** (`42%` paper completeness vs. live cohort score) and inspect 3-season regional NDVI baselines.
+3. **Officer Workbench (`/queues` → `CLM-009`)** — Drag the synced Leaflet **Before / After Split-Scan** (`68.1%` SAR water on `2025-09-30`), check August cloud-masked `null` gaps, adjust rule sliders, and export the **Draft Claim Packet (PDF + QR)**.
+4. **Bilingual Attestation ([`/attest/demo-n2-token`](https://bifrost-puce-one.vercel.app/attest/demo-n2-token))** — Submit Neighbour #2's `मराठी | English` statement with code **`482916`** to lift `CLM-009` live (`80%` → `85%`).
+5. **Integrity Verifier (`/verify/CLM-009`)** — Trigger **Mutate Row #2** to watch the SHA-256 chain fracture red, then **Restore Verified Ledger**.
 
 ---
 
-## Architecture
+## Local Setup
+
+Requires **Node.js 18+** and **npm 9+**.
+
+```powershell
+git clone https://github.com/Shravan5566/BIFROST.git
+cd BIFROST
+npm install
+npm run dev
+```
+
+| Command | Action |
+| :--- | :--- |
+| `npm run dev` | Start Vite dev server at `http://localhost:5173` |
+| `npm run build` | Type-check (`tsc -b`) and build `dist/` |
+| `npm run preview` | Preview the production `dist/` bundle |
+| `npm run lint` | Run Oxlint checks across `src/` |
+
+---
+
+<details>
+<summary><strong>Project Architecture &amp; File Tree</strong></summary>
 
 ```text
 src/
@@ -113,8 +133,6 @@ src/
 └── pages/                         # Overview, LoginPage, AdminDashboard, Dashboard, ClaimWorkbench, FarmerPortal, VolunteerIntake, AttestPage, VerifyPage
 ```
 
----
+Deployed on Vercel with SPA fallback rewrites pre-configured in [vercel.json](./vercel.json).
 
-## Vercel Deployment
-
-Pre-configured via [vercel.json](./vercel.json) with SPA fallback rewrites (`/(.*) -> /index.html`). Push to GitHub and import into [vercel.com/new](https://vercel.com/new) — no server environment variables required.
+</details>
