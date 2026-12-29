@@ -1,1 +1,0 @@
-# BIFROST FH-3 Daily Public Ledger Head Anchors (UTC Date + SHA-256 Hash Only — Zero Personal Data)

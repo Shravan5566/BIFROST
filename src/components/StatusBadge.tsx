@@ -1,6 +1,6 @@
-import type { ReadinessBand } from '../lib/api';
+import type { ReadinessBand } from '../lib/scoring';
 
-export function BandBadge({ band, blocked }: { band: ReadinessBand | string; blocked?: boolean }) {
+export function BandBadge({ band, blocked }: { band: ReadinessBand; blocked?: boolean }) {
   if (blocked) {
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-red-50 text-[#DC2626] border border-red-200">
