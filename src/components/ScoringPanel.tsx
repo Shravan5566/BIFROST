@@ -7,7 +7,6 @@ import {
   type EvidenceKey,
   type EvidenceState,
 } from '../lib/scoring';
-import { SpotlightCard } from './ui/SpotlightCard';
 import { BandBadge } from './StatusBadge';
 
 const RADIUS = 40;
@@ -38,7 +37,7 @@ export function ScoringPanel({ claim }: { claim: EnrichedClaim }) {
   };
 
   return (
-    <SpotlightCard className="p-5 space-y-4">
+    <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-4">
       {/* Header + Circular Ring */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-4">
@@ -193,6 +192,6 @@ export function ScoringPanel({ claim }: { claim: EnrichedClaim }) {
           </div>
         )}
       </div>
-    </SpotlightCard>
+    </div>
   );
 }

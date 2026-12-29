@@ -121,7 +121,7 @@ export async function generateSealedPdfPacket(
   const latestSarPass = claim.sarPasses[claim.sarPasses.length - 1];
   const sarPassDate = latestSarPass?.date ?? '2025-09-30';
   doc.text(
-    `- Sentinel-1 SAR (pass of ${sarPassDate}): ${claim.sarWaterSharePct}% of parcel showing water`,
+    `- Sentinel-1 SAR: Share of parcel showing water on pass of ${sarPassDate}: ${claim.sarWaterSharePct}%`,
     18,
     y
   );

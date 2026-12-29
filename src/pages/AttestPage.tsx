@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { AlertCircle, CheckCircle2, Lock, Smartphone, Sparkles } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Lock, Sparkles } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 const COPY = {
   en: {
-    header: 'Witness Statement',
-    sub: 'High-contrast daylight rural attestation',
-    codeLabel: '6-Digit Single-Use Code',
+    header: 'Witness Statement & Attestation',
+    sub: 'Bilingual community verification form — logged directly to SHA-256 ledger',
+    demoBadge: 'CLM-009 Demo Code: 482916',
+    codeLabel: '6-Digit Single-Use Verification Code',
     autoFill: 'Fill Pending Code',
     usedTitle: 'One-Time Link Already Used',
-    usedBody: 'This single-use witness token has already been consumed and sealed into the SHA-256 ledger.',
+    usedBody:
+      'This single-use witness token has already been consumed and sealed into the SHA-256 ledger.',
     q1: '1. Your Name (Synthetic)',
     q2: '2. How do you know this field?',
     q2Opts: ['Adjacent Plot Neighbour', 'Village Official / Talathi', 'Co-Villager'],
@@ -21,16 +22,19 @@ const COPY = {
     no: 'No',
     consent: 'I confirm this witness statement is true to my direct observation.',
     submit: 'Submit Witness Statement',
-    invalidErr: 'Code not found. Enter a valid 6-digit single-use code or generate invites in Field Intake.',
+    invalidErr:
+      'Code not found. Enter a valid 6-digit single-use code or generate invites in Field Intake.',
     sodErr: 'Separation-of-duties blocked: claimant or intake volunteer cannot attest here.',
   },
   mr: {
-    header: 'आपण साक्ष देत आहात',
-    sub: 'ग्रामीण मोबाईल साक्ष नोंदणी (मराठी / English)',
-    codeLabel: '६-अंकी एक-वेळ कोड',
+    header: 'आपण साक्ष देत आहात / Witness Statement',
+    sub: 'ग्रामीण साक्ष नोंदणी फॉर्म — SHA-256 नोंदीत सुरक्षित (मराठी / English)',
+    demoBadge: 'CLM-009 Demo Code: 482916',
+    codeLabel: '६-अंकी एक-वेळ पडताळणी कोड',
     autoFill: 'कोड भरा',
     usedTitle: 'One-Time Link Already Used',
-    usedBody: 'हा एक-वेळ साक्ष कोड आधीच वापरला गेला आहे आणि SHA-256 नोंदीत सुरक्षित आहे.',
+    usedBody:
+      'हा एक-वेळ साक्ष कोड आधीच वापरला गेला आहे आणि SHA-256 नोंदीत सुरक्षित आहे.',
     q1: '१. तुमचे नाव (कृत्रिम)',
     q2: '२. तुम्हाला हे शेत कसे माहित आहे?',
     q2Opts: ['शेजारील शेतकरी', 'ग्राम अधिकारी / तलाठी', 'गावकरी'],
@@ -46,7 +50,7 @@ const COPY = {
   },
 };
 
-export function AttestPage() {
+export function AttestPage({ embedded = false }: { embedded?: boolean }) {
   const { invites, activeInviteCode, consumeInvite, claims } = useApp();
 
   const [lang, setLang] = useState<'mr' | 'en'>('mr');
@@ -60,7 +64,10 @@ export function AttestPage() {
   const [isRelative, setIsRelative] = useState<'No' | 'Yes'>('No');
   const [consent, setConsent] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [toast, setToast] = useState<{ claimId: string; score: number } | null>(null);
+  const [submittedNotice, setSubmittedNotice] = useState<{
+    claimId: string;
+    score: number;
+  } | null>(null);
 
   useEffect(() => {
     if (activeInviteCode) {
@@ -101,63 +108,51 @@ export function AttestPage() {
     const liveScore = currentClaim
       ? Math.min(100, currentClaim.scoreResult.score + 5)
       : 85;
-    setToast({
+    setSubmittedNotice({
       claimId: result.claimId,
       score: liveScore,
     });
-    setTimeout(() => setToast(null), 4500);
   };
 
   return (
-    <div className="flex flex-col items-center justify-center py-2">
-      {/* Animated Toast Notification */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            initial={{ opacity: 0, y: -18, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12 }}
-            className="fixed top-24 right-4 z-50 max-w-sm rounded-xl border border-emerald-200 bg-white p-3.5 shadow-xl flex items-start gap-2.5"
-          >
+    <div
+      className={
+        embedded
+          ? 'bg-[#F8FAFC] rounded-2xl p-4 sm:p-6 border border-[#E2E8F0]'
+          : 'bg-[#F8FAFC] rounded-2xl p-4 sm:p-8 border border-[#E2E8F0]'
+      }
+    >
+      <div className="max-w-2xl mx-auto space-y-4">
+        {submittedNotice && (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 flex items-start gap-2.5 text-xs">
             <CheckCircle2 className="w-5 h-5 text-[#059669] shrink-0 mt-0.5" />
-            <div className="text-xs">
+            <div>
               <div className="font-display font-bold text-[#0F172A]">
-                Attestation Sealed to SHA-256
+                Attestation Sealed to SHA-256 Ledger
               </div>
-              <div className="text-[#475569]">
-                {toast.claimId} score updated live. Single-use token consumed.
+              <div className="text-[#475569] mt-0.5">
+                {submittedNotice.claimId} evidence score updated live (~{submittedNotice.score}%).
+                Single-use token is now permanently locked.
               </div>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
 
-      {/* Smartphone Preview Shell on Desktop, Full-Screen Daylight UI on Mobile */}
-      <div className="w-full sm:max-w-[430px] sm:rounded-[32px] sm:border-[6px] sm:border-[#0F172A] bg-white sm:shadow-2xl overflow-hidden">
-        {/* Top Phone Notch / Status */}
-        <div className="hidden sm:flex items-center justify-between px-6 py-2 bg-[#0F172A] text-white text-[10px] font-mono">
-          <span>BIFROST MOBILE ATTEST</span>
-          <span className="inline-flex items-center gap-1">
-            <Smartphone className="w-3 h-3" />
-            DAYLIGHT MODE
-          </span>
-        </div>
-
-        <div className="p-4 sm:p-5 space-y-4 bg-white">
-          {/* Bilingual Toggle Header */}
-          <div className="flex items-start justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
+        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-7 shadow-xs space-y-5">
+          {/* Header + Bilingual Toggle */}
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
             <div>
-              <h1 className="font-display text-lg font-extrabold text-[#0F172A] leading-snug">
+              <h1 className="font-display text-xl font-bold text-[#0F172A] leading-snug">
                 {t.header}
               </h1>
-              <p className="text-[11px] text-[#475569]">{t.sub}</p>
+              <p className="text-xs text-[#475569] mt-0.5">{t.sub}</p>
             </div>
 
-            <div className="flex rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 shrink-0">
+            <div className="flex rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 shrink-0 self-start">
               <button
                 type="button"
                 onClick={() => setLang('mr')}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold font-devanagari ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold font-devanagari transition-colors ${
                   lang === 'mr' ? 'bg-[#0F172A] text-white' : 'text-[#475569]'
                 }`}
               >
@@ -166,7 +161,7 @@ export function AttestPage() {
               <button
                 type="button"
                 onClick={() => setLang('en')}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                   lang === 'en' ? 'bg-[#0F172A] text-white' : 'text-[#475569]'
                 }`}
               >
@@ -175,20 +170,40 @@ export function AttestPage() {
             </div>
           </div>
 
-          {/* 6-Digit Code Input */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-[#0F172A]">{t.codeLabel}</label>
-              <button
-                type="button"
-                onClick={handleAutoFill}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-[10px] font-semibold text-[#0284C7]"
+          {/* 6-Digit Code Entry */}
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label
+                htmlFor="attest-code"
+                className="text-xs font-bold text-[#0F172A]"
               >
-                <Sparkles className="w-3 h-3" />
-                {t.autoFill}
-              </button>
+                {t.codeLabel}
+              </label>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCode('482916');
+                    setErrorMsg(null);
+                  }}
+                  className="px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] font-mono text-[11px] font-semibold text-[#475569] hover:text-[#0F172A]"
+                >
+                  {t.demoBadge}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAutoFill}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-[11px] font-semibold text-[#0284C7] hover:bg-sky-100"
+                >
+                  <Sparkles className="w-3 h-3" />
+                  <span>{t.autoFill}</span>
+                </button>
+              </div>
             </div>
+
             <input
+              id="attest-code"
               type="text"
               maxLength={6}
               value={code}
@@ -196,81 +211,95 @@ export function AttestPage() {
                 setCode(e.target.value);
                 setErrorMsg(null);
               }}
-              className="w-full min-h-[48px] px-4 rounded-xl border-2 border-[#E2E8F0] font-mono text-lg font-extrabold tracking-[0.3em] text-center text-[#0F172A] focus:border-[#0284C7] focus:outline-none"
+              className="w-full min-h-[48px] px-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] font-mono text-lg font-extrabold tracking-[0.3em] text-center text-[#0F172A] focus:bg-white focus:border-[#0284C7] focus:outline-none"
             />
           </div>
 
-          {/* Consumed Token Lockout State */}
+          {/* Consumed Token Lockout vs Active Form */}
           {isConsumed ? (
-            <div className="p-5 rounded-2xl border-2 border-amber-200 bg-amber-50/70 text-center space-y-2">
-              <Lock className="w-8 h-8 text-[#D97706] mx-auto" />
+            <div className="p-6 rounded-xl border border-amber-200 bg-amber-50/70 text-center space-y-2">
+              <Lock className="w-7 h-7 text-[#D97706] mx-auto" />
               <div className="font-display font-bold text-base text-[#0F172A]">
                 {t.usedTitle}
               </div>
-              <p className="text-xs text-[#475569] leading-relaxed">{t.usedBody}</p>
+              <p className="text-xs text-[#475569] leading-relaxed max-w-md mx-auto">
+                {t.usedBody}
+              </p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-bold text-[#0F172A] mb-1">{t.q1}</label>
-                <input
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full min-h-[48px] px-3.5 rounded-xl border border-[#E2E8F0] text-sm text-[#0F172A]"
-                />
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
+                    {t.q1}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E2E8F0] text-sm text-[#0F172A] focus:border-[#0284C7] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
+                    {t.q2}
+                  </label>
+                  <select
+                    value={relation}
+                    onChange={(e) => setRelation(e.target.value)}
+                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E2E8F0] text-sm bg-white text-[#0F172A] focus:border-[#0284C7] focus:outline-none"
+                  >
+                    {t.q2Opts.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#0F172A] mb-1">{t.q2}</label>
-                <select
-                  value={relation}
-                  onChange={(e) => setRelation(e.target.value)}
-                  className="w-full min-h-[48px] px-3.5 rounded-xl border border-[#E2E8F0] text-sm bg-white text-[#0F172A]"
-                >
-                  {t.q2Opts.map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#0F172A] mb-1">{t.q3}</label>
+                <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
+                  {t.q3}
+                </label>
                 <input
                   type="text"
                   required
                   value={cropSeen}
                   onChange={(e) => setCropSeen(e.target.value)}
-                  className="w-full min-h-[48px] px-3.5 rounded-xl border border-[#E2E8F0] text-sm text-[#0F172A]"
+                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E2E8F0] text-sm text-[#0F172A] focus:border-[#0284C7] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#0F172A] mb-1">{t.q4}</label>
+                <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
+                  {t.q4}
+                </label>
                 <textarea
-                  rows={2}
+                  rows={3}
                   required
                   value={observation}
                   onChange={(e) => setObservation(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] text-sm text-[#0F172A]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] text-sm text-[#0F172A] focus:border-[#0284C7] focus:outline-none"
                 />
               </div>
 
               <div>
-                <span className="block text-xs font-bold text-[#0F172A] mb-1.5">{t.q5}</span>
-                <div className="grid grid-cols-2 gap-2">
+                <span className="block text-xs font-bold text-[#0F172A] mb-1.5">
+                  {t.q5}
+                </span>
+                <div className="grid grid-cols-2 gap-3 max-w-xs">
                   {(['No', 'Yes'] as const).map((val) => (
                     <button
                       key={val}
                       type="button"
                       onClick={() => setIsRelative(val)}
-                      className={`min-h-[48px] rounded-xl border text-sm font-bold ${
+                      className={`min-h-[44px] rounded-xl border text-xs font-bold transition-colors ${
                         isRelative === val
                           ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                          : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]'
+                          : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0] hover:bg-white'
                       }`}
                     >
                       {val === 'Yes' ? t.yes : t.no}
@@ -279,7 +308,7 @@ export function AttestPage() {
                 </div>
               </div>
 
-              <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#0F172A] cursor-pointer">
+              <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#0F172A] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={consent}

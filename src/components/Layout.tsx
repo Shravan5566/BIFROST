@@ -1,109 +1,66 @@
 import React from 'react';
-import { RotateCcw, ShieldAlert } from 'lucide-react';
-import { useApp, type AppRoute } from '../context/AppContext';
+import { LogOut, ShieldAlert, User } from 'lucide-react';
+import { useApp, type AppRoute, type UserRole } from '../context/AppContext';
 import { BifrostLogo } from './ui/BifrostLogo';
 import { RevealText } from './ui/reveal-text';
+import { SlideTabs } from './ui/slide-tabs';
 
-const NAV_TABS: { id: AppRoute; en: string; mr: string }[] = [
-  { id: 'overview', en: 'Overview', mr: 'आढावा' },
-  { id: 'queues', en: 'Officer Queues', mr: 'अधिकारी रांग' },
-  { id: 'workbench', en: 'Claim Workbench', mr: 'दावा कार्यक्षेत्र' },
-  { id: 'intake', en: 'Field Intake', mr: 'क्षेत्रीय नोंदणी' },
-  { id: 'attest', en: 'Mobile Attest', mr: 'मोबाईल साक्ष' },
-  { id: 'verify', en: 'QR Verify', mr: 'QR पडताळणी' },
-];
+interface NavTabSpec {
+  id: AppRoute;
+  en: string;
+  mr: string;
+}
+
+function getNavTabsForRole(role: UserRole | null): NavTabSpec[] {
+  if (!role) {
+    return [{ id: 'overview', en: 'Overview', mr: 'आढावा' }];
+  }
+  if (role === 'admin') {
+    return [
+      { id: 'admin', en: 'Admin Console', mr: 'प्रशासन कक्ष' },
+      { id: 'queues', en: 'Officer Queues', mr: 'अधिकारी रांग' },
+      { id: 'workbench', en: 'Claim Workbench', mr: 'दावा कार्यक्षेत्र' },
+      { id: 'farmer', en: 'Farmer Portal', mr: 'शेतकरी कक्ष' },
+      { id: 'verify', en: 'QR Verify', mr: 'QR पडताळणी' },
+    ];
+  }
+  if (role === 'officer') {
+    return [
+      { id: 'queues', en: 'Officer Queues', mr: 'अधिकारी रांग' },
+      { id: 'workbench', en: 'Claim Workbench', mr: 'दावा कार्यक्षेत्र' },
+      { id: 'verify', en: 'QR Verify', mr: 'QR पडताळणी' },
+    ];
+  }
+  return [
+    { id: 'farmer', en: 'Farmer Portal', mr: 'शेतकरी कक्ष' },
+    { id: 'intake', en: 'Field Intake', mr: 'क्षेत्रीय नोंदणी' },
+    { id: 'attest', en: 'Witness Attest', mr: 'साक्षीदार जबाब' },
+    { id: 'verify', en: 'QR Verify', mr: 'QR पडताळणी' },
+  ];
+}
+
+const ROLE_SHORT: Record<UserRole, string> = {
+  admin: 'ADMIN',
+  officer: 'OFFICER',
+  farmer: 'FARMER / CSC',
+};
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const {
     activeRoute,
     setActiveRoute,
+    currentUser,
+    logout,
     language,
     setLanguage,
-    fontScale,
-    setFontScale,
-    resetState,
   } = useApp();
+
+  const visibleTabs = getNavTabsForRole(currentUser?.role ?? null);
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#0F172A]">
       {/* 3px full-width top spectral gradient accent bar */}
       <div className="h-[3px] w-full bifrost-spectral-bar shrink-0" />
-
-      {/* 32px official utility strip */}
-      <div className="min-h-[32px] bg-[#0F172A] text-white px-4 sm:px-6 py-1 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tracking-wide">
-        <span className="truncate">
-          {language === 'en'
-            ? 'BIFROST FH-3 • SOLAPUR SINA RIVER FLOOD RESPONSE'
-            : 'BIFROST FH-3 • सोलापूर सीना नदी पूर प्रतिसाद'}
-        </span>
-
-        <div className="flex items-center gap-3 shrink-0">
-          {/* Font size scaler A- / A / A+ */}
-          <div className="flex items-center rounded border border-slate-700 bg-slate-800/70 overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setFontScale('sm')}
-              aria-label="Decrease font size"
-              className={`px-2 py-0.5 text-[10px] font-semibold transition-colors ${
-                fontScale === 'sm' ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              A-
-            </button>
-            <button
-              type="button"
-              onClick={() => setFontScale('md')}
-              aria-label="Default font size"
-              className={`px-2 py-0.5 text-[10px] font-semibold border-x border-slate-700 transition-colors ${
-                fontScale === 'md' ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              A
-            </button>
-            <button
-              type="button"
-              onClick={() => setFontScale('lg')}
-              aria-label="Increase font size"
-              className={`px-2 py-0.5 text-[10px] font-semibold transition-colors ${
-                fontScale === 'lg' ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              A+
-            </button>
-          </div>
-
-          {/* Language Switcher EN | मराठी */}
-          <div className="flex items-center rounded border border-slate-700 bg-slate-800/70 overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setLanguage('en')}
-              className={`px-2 py-0.5 text-[10px] font-semibold transition-colors ${
-                language === 'en' ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              onClick={() => setLanguage('mr')}
-              className={`px-2 py-0.5 text-[10px] font-semibold border-l border-slate-700 font-devanagari transition-colors ${
-                language === 'mr' ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              मराठी
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={() => void resetState()}
-            title="Reset workspace state"
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-700 bg-slate-800/70 text-[10px] font-semibold text-slate-200 hover:bg-slate-700 transition-colors"
-          >
-            <RotateCcw className="w-2.5 h-2.5" />
-            <span>Reset</span>
-          </button>
-        </div>
-      </div>
 
       {/* Clean white sticky navbar */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E2E8F0]">
@@ -111,51 +68,93 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={() => setActiveRoute('overview')}
-            className="text-left focus:outline-none"
+            className="text-left focus:outline-none shrink-0"
           >
             <BifrostLogo size="md" showWordmark />
           </button>
 
-          <nav
-            aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-1 bg-[#F8FAFC] p-1 rounded-xl border border-[#E2E8F0]"
-          >
-            {NAV_TABS.map((tab) => {
-              const active = activeRoute === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveRoute(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                    active
-                      ? 'bg-white text-[#0F172A] shadow-sm border border-[#E2E8F0]'
-                      : 'text-[#475569] hover:text-[#0F172A] hover:bg-white/60'
-                  }`}
-                >
-                  {language === 'en' ? tab.en : tab.mr}
-                </button>
-              );
-            })}
+          <nav aria-label="Primary navigation" className="hidden lg:block">
+            <SlideTabs
+              tabs={visibleTabs.map((tab) => ({
+                id: tab.id,
+                label: language === 'en' ? tab.en : tab.mr,
+              }))}
+              activeId={activeRoute}
+              onSelect={(id) => setActiveRoute(id as AppRoute)}
+            />
           </nav>
 
-          <div className="hidden xl:flex items-center shrink-0">
-            <span className="px-2.5 py-1 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] font-mono text-[11px] font-medium text-[#475569]">
-              Sentinel-1/2 + SHA-256
-            </span>
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Compact EN / मराठी switcher */}
+            <div className="hidden sm:flex items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-0.5">
+              <button
+                type="button"
+                onClick={() => setLanguage('en')}
+                className={`px-2 py-1 rounded-md text-xs font-semibold transition-colors ${
+                  language === 'en' ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#475569]'
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setLanguage('mr')}
+                className={`px-2 py-1 rounded-md text-xs font-semibold font-devanagari transition-colors ${
+                  language === 'mr' ? 'bg-white text-[#0F172A] shadow-2xs' : 'text-[#475569]'
+                }`}
+              >
+                मराठी
+              </button>
+            </div>
+
+            {currentUser ? (
+              <>
+                <div className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] font-mono text-xs font-semibold text-[#0F172A]">
+                  <User className="w-3.5 h-3.5 text-[#0284C7]" />
+                  <span>
+                    {ROLE_SHORT[currentUser.role]} • {currentUser.region}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveRoute('login')}
+                  className="px-3 py-2 rounded-lg border border-[#E2E8F0] bg-white text-xs sm:text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
+                >
+                  Switch Role
+                </button>
+                <button
+                  type="button"
+                  onClick={logout}
+                  title="Sign Out"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0F172A] text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition-colors"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Sign Out</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setActiveRoute('login')}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F172A] text-white text-sm font-semibold hover:bg-slate-800 transition-colors"
+              >
+                <User className="w-4 h-4" />
+                <span>{language === 'en' ? 'Portal Sign In' : 'पोर्टल लॉगिन'}</span>
+              </button>
+            )}
           </div>
         </div>
 
         {/* Mobile/Tablet scrollable nav */}
-        <div className="lg:hidden border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-1.5 flex items-center gap-1.5 overflow-x-auto">
-          {NAV_TABS.map((tab) => {
+        <div className="lg:hidden border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 flex items-center gap-2 overflow-x-auto">
+          {visibleTabs.map((tab) => {
             const active = activeRoute === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveRoute(tab.id)}
-                className={`px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap ${
+                className={`px-3 py-1 rounded-md text-xs font-semibold whitespace-nowrap ${
                   active
                     ? 'bg-white text-[#0F172A] border border-[#E2E8F0] shadow-sm'
                     : 'text-[#475569]'
@@ -168,8 +167,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Persistent subtle legal guardrail bar directly below navbar */}
-        <div className="bg-[#F8FAFC] border-t border-[#E2E8F0] px-4 sm:px-6 py-1.5">
-          <div className="max-w-7xl mx-auto flex items-center gap-2 text-[11px] text-[#475569]">
+        <div className="bg-[#F8FAFC] border-t border-[#E2E8F0] px-4 sm:px-6 py-2">
+          <div className="max-w-7xl mx-auto flex items-center gap-2 text-xs text-[#475569]">
             <ShieldAlert className="w-3.5 h-3.5 text-[#D97706] shrink-0" />
             <p className="leading-snug">
               {language === 'en' ? (
@@ -205,7 +204,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-mono text-[#475569]">
             <span>INCURSION 2027 • TRACK 3 FH-3</span>
             <span className="hidden sm:inline">•</span>
-            <span>SINA RIVER FLOOD RESPONSE • SOLAPUR</span>
+            <span>INDIA FLOODS &amp; AGRICULTURAL FIRES • SENTINEL-1/2 + BHUVAN + NASA FIRMS</span>
             <span className="hidden sm:inline">•</span>
             <span className="text-[#0284C7] font-semibold">
               Hover letters to reveal Earth imagery

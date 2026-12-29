@@ -22,9 +22,82 @@ import {
   type WeightMap,
 } from '../lib/scoring';
 
-export type AppRoute = 'overview' | 'queues' | 'workbench' | 'intake' | 'attest' | 'verify';
+export type AppRoute =
+  | 'overview'
+  | 'login'
+  | 'admin'
+  | 'queues'
+  | 'workbench'
+  | 'farmer'
+  | 'intake'
+  | 'attest'
+  | 'verify';
+export type UserRole = 'admin' | 'officer' | 'farmer';
 export type Language = 'en' | 'mr';
 export type FontScale = 'sm' | 'md' | 'lg';
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  designation: string;
+  email: string;
+  role: UserRole;
+  region: string;
+}
+
+export interface DemoAccountSpec {
+  user: AuthUser;
+  password: string;
+  scopeSummary: string;
+}
+
+export const DEMO_ACCOUNTS: DemoAccountSpec[] = [
+  {
+    user: {
+      id: 'USR-ADMIN-01',
+      name: 'Dr. Vijay Deshmukh',
+      designation: 'District Disaster Admin, Solapur',
+      email: 'admin.solapur@bifrost.gov.in',
+      role: 'admin',
+      region: 'Solapur District',
+    },
+    password: 'admin123',
+    scopeSummary:
+      'District-wide audit console, all queues, field portals (read-only on officer decisions).',
+  },
+  {
+    user: {
+      id: 'USR-OFF-01',
+      name: 'Prakash Kulkarni',
+      designation: 'Circle Revenue Officer (Mohol)',
+      email: 'officer.mohol@bifrost.gov.in',
+      role: 'officer',
+      region: 'Mohol',
+    },
+    password: 'officer123',
+    scopeSummary:
+      'Officer triage queues, claim workbench, rule weights, PDF sealing & formal decisions.',
+  },
+  {
+    user: {
+      id: 'USR-FARM-01',
+      name: 'Suresh Patil / CSC Volunteer',
+      designation: 'Farmer / CSC Field Volunteer — Sina Kolegaon',
+      email: 'farmer.kolegaon@bifrost.gov.in',
+      role: 'farmer',
+      region: 'Sina Kolegaon',
+    },
+    password: 'farmer123',
+    scopeSummary:
+      'Plain-language claim status (CLM-009), assisted field intake & witness attestations.',
+  },
+];
+
+export function getDefaultRouteForRole(role: UserRole): AppRoute {
+  if (role === 'admin') return 'admin';
+  if (role === 'officer') return 'queues';
+  return 'farmer';
+}
 
 export interface EnrichedClaim extends SyntheticClaim {
   scoreResult: ClaimScoreResult;
@@ -49,7 +122,15 @@ interface AppContextValue {
   selectedClaim: EnrichedClaim;
   setSelectedClaimId: (id: string) => void;
   activeRoute: AppRoute;
-  setActiveRoute: (route: AppRoute) => void;
+  setActiveRoute: (route: AppRoute, options?: { directInvite?: boolean }) => void;
+  hasDirectInviteToken: boolean;
+  currentUser: AuthUser | null;
+  login: (
+    email: string,
+    password: string
+  ) => { ok: true; user: AuthUser } | { ok: false; error: string };
+  quickLogin: (role: UserRole) => AuthUser;
+  logout: () => void;
   language: Language;
   setLanguage: (lang: Language) => void;
   fontScale: FontScale;
@@ -145,6 +226,7 @@ async function buildInitialLedgerForClaim(claim: SyntheticClaim): Promise<Ledger
 }
 
 const STORAGE_KEY = 'bifrost_fh3_v1';
+const AUTH_STORAGE_KEY = 'bifrost_auth_v1';
 
 interface PersistedState {
   rawClaims?: SyntheticClaim[];
@@ -166,8 +248,8 @@ function createDefaultInvites(): WitnessInvite[] {
       code: '482916',
       expiresAt,
       consumed: false,
-      claimantLabel: 'Farmer B (Synthetic)',
-      volunteerName: 'Village Volunteer V. (Synthetic)',
+      claimantLabel: 'Suresh Patil (Demo)',
+      volunteerName: 'Village Volunteer CSC (Demo)',
     },
     {
       id: 'INV-031-N2',
@@ -177,8 +259,8 @@ function createDefaultInvites(): WitnessInvite[] {
       code: '482915',
       expiresAt,
       consumed: false,
-      claimantLabel: 'Farmer C (Synthetic)',
-      volunteerName: 'Village Volunteer V. (Synthetic)',
+      claimantLabel: 'Ananda Shinde (Demo)',
+      volunteerName: 'Village Volunteer CSC (Demo)',
     },
     {
       id: 'INV-031-OFF',
@@ -188,8 +270,8 @@ function createDefaultInvites(): WitnessInvite[] {
       code: '739204',
       expiresAt,
       consumed: false,
-      claimantLabel: 'Farmer C (Synthetic)',
-      volunteerName: 'Village Volunteer V. (Synthetic)',
+      claimantLabel: 'Ananda Shinde (Demo)',
+      volunteerName: 'Village Volunteer CSC (Demo)',
     },
   ];
 }
@@ -204,30 +286,53 @@ function loadPersistedState(): PersistedState | null {
   }
 }
 
+function loadPersistedAuth(): AuthUser | null {
+  try {
+    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as AuthUser;
+    if (parsed && parsed.role && parsed.email) return parsed;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 function parseRouteFromPath(pathname: string): {
   route: AppRoute;
   claimId?: string;
   inviteCode?: string;
+  hasDirectInviteToken: boolean;
 } {
   const clean = pathname.replace(/\/+$/, '') || '/';
-  if (clean === '/queues') return { route: 'queues' };
-  if (clean === '/intake') return { route: 'intake' };
+  if (clean === '/login') return { route: 'login', hasDirectInviteToken: false };
+  if (clean === '/admin') return { route: 'admin', hasDirectInviteToken: false };
+  if (clean === '/farmer') return { route: 'farmer', hasDirectInviteToken: false };
+  if (clean === '/queues') return { route: 'queues', hasDirectInviteToken: false };
+  if (clean === '/intake') return { route: 'intake', hasDirectInviteToken: false };
   if (clean.startsWith('/claims/')) {
     const id = decodeURIComponent(clean.slice('/claims/'.length));
-    return { route: 'workbench', claimId: id || undefined };
+    return { route: 'workbench', claimId: id || undefined, hasDirectInviteToken: false };
   }
-  if (clean === '/claims' || clean === '/workbench') return { route: 'workbench' };
+  if (clean === '/claims' || clean === '/workbench') {
+    return { route: 'workbench', hasDirectInviteToken: false };
+  }
   if (clean.startsWith('/attest/')) {
-    const token = decodeURIComponent(clean.slice('/attest/'.length));
-    return { route: 'attest', inviteCode: token || undefined };
+    const rawToken = decodeURIComponent(clean.slice('/attest/'.length));
+    const resolvedCode = rawToken === 'demo-n2-token' ? '482916' : rawToken;
+    return {
+      route: 'attest',
+      inviteCode: resolvedCode || undefined,
+      hasDirectInviteToken: Boolean(rawToken),
+    };
   }
-  if (clean === '/attest') return { route: 'attest' };
+  if (clean === '/attest') return { route: 'attest', hasDirectInviteToken: false };
   if (clean.startsWith('/verify/')) {
     const id = decodeURIComponent(clean.slice('/verify/'.length));
-    return { route: 'verify', claimId: id || undefined };
+    return { route: 'verify', claimId: id || undefined, hasDirectInviteToken: false };
   }
-  if (clean === '/verify') return { route: 'verify' };
-  return { route: 'overview' };
+  if (clean === '/verify') return { route: 'verify', hasDirectInviteToken: false };
+  return { route: 'overview', hasDirectInviteToken: false };
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
@@ -236,10 +341,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     () =>
       typeof window !== 'undefined'
         ? parseRouteFromPath(window.location.pathname)
-        : { route: 'overview' as AppRoute },
+        : { route: 'overview' as AppRoute, hasDirectInviteToken: false },
     []
   );
 
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => loadPersistedAuth());
   const [rawClaims, setRawClaims] = useState<SyntheticClaim[]>(
     () => initialPersisted?.rawClaims ?? SYNTHETIC_SOLAPUR_CLAIMS
   );
@@ -247,6 +353,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     () => initialUrl.claimId ?? initialPersisted?.selectedClaimId ?? 'CLM-009'
   );
   const [activeRoute, setActiveRouteState] = useState<AppRoute>(() => initialUrl.route);
+  const [hasDirectInviteToken, setHasDirectInviteToken] = useState<boolean>(
+    () => initialUrl.hasDirectInviteToken
+  );
   const [language, setLanguage] = useState<Language>('en');
   const [fontScale, setFontScale] = useState<FontScale>('md');
   const [customWeights, setCustomWeights] = useState<WeightMap>(
@@ -279,15 +388,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const setActiveRoute = useCallback(
-    (route: AppRoute) => {
+    (route: AppRoute, options?: { directInvite?: boolean }) => {
+      const direct = Boolean(options?.directInvite);
       setActiveRouteState(route);
+      setHasDirectInviteToken(route === 'attest' ? direct : false);
       if (typeof window !== 'undefined') {
         const pathMap: Record<AppRoute, string> = {
           overview: '/',
+          login: '/login',
+          admin: '/admin',
           queues: '/queues',
           workbench: `/claims/${selectedClaimId}`,
+          farmer: '/farmer',
           intake: '/intake',
-          attest: '/attest',
+          attest: direct ? `/attest/${activeInviteCode}` : '/attest',
           verify: `/verify/${selectedClaimId}`,
         };
         const targetPath = pathMap[route];
@@ -296,13 +410,63 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
       }
     },
-    [selectedClaimId]
+    [selectedClaimId, activeInviteCode]
   );
+
+  const login = useCallback(
+    (email: string, password: string) => {
+      const normEmail = email.trim().toLowerCase();
+      const match = DEMO_ACCOUNTS.find(
+        (acc) => acc.user.email.toLowerCase() === normEmail && acc.password === password
+      );
+      if (!match) {
+        return {
+          ok: false as const,
+          error: 'Invalid email or password. Select a role below or check credentials.',
+        };
+      }
+      setCurrentUser(match.user);
+      try {
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(match.user));
+      } catch {
+        // Ignore storage quota errors
+      }
+      setActiveRoute(getDefaultRouteForRole(match.user.role));
+      return { ok: true as const, user: match.user };
+    },
+    [setActiveRoute]
+  );
+
+  const quickLogin = useCallback(
+    (role: UserRole) => {
+      const spec = DEMO_ACCOUNTS.find((a) => a.user.role === role) ?? DEMO_ACCOUNTS[0];
+      setCurrentUser(spec.user);
+      try {
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(spec.user));
+      } catch {
+        // Ignore storage quota errors
+      }
+      setActiveRoute(getDefaultRouteForRole(spec.user.role));
+      return spec.user;
+    },
+    [setActiveRoute]
+  );
+
+  const logout = useCallback(() => {
+    setCurrentUser(null);
+    try {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    setActiveRoute('overview');
+  }, [setActiveRoute]);
 
   useEffect(() => {
     const onPopState = () => {
       const parsed = parseRouteFromPath(window.location.pathname);
       setActiveRouteState(parsed.route);
+      setHasDirectInviteToken(parsed.hasDirectInviteToken);
       if (parsed.claimId) setSelectedClaimIdState(parsed.claimId);
       if (parsed.inviteCode) setActiveInviteCode(parsed.inviteCode);
     };
@@ -310,11 +474,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Sync root font size for A- / A / A+ accessibility scaler
-  useEffect(() => {
-    const px = fontScale === 'sm' ? '14px' : fontScale === 'lg' ? '18px' : '16px';
-    document.documentElement.style.fontSize = px;
-  }, [fontScale]);
+  // Native browser root sizing preserved unless explicitly scaled by user
 
   // Initialize or verify real SHA-256 ledgers for every claim on mount
   useEffect(() => {
@@ -617,6 +777,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setSelectedClaimId,
     activeRoute,
     setActiveRoute,
+    hasDirectInviteToken,
+    currentUser,
+    login,
+    quickLogin,
+    logout,
     language,
     setLanguage,
     fontScale,

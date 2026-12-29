@@ -2,7 +2,6 @@ import React, { useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CloudOff, Droplets } from 'lucide-react';
 import type { EnrichedClaim } from '../context/AppContext';
-import { SpotlightCard } from './ui/SpotlightCard';
 
 interface ChartPoint {
   label: string;
@@ -229,7 +228,7 @@ export function NdviChart({ claim }: { claim: EnrichedClaim }) {
   const dropPct = preVal > 0 ? Math.round(((preVal - postVal) / preVal) * 100) : 0;
 
   return (
-    <SpotlightCard className="p-5 space-y-3">
+    <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-3">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -557,6 +556,6 @@ export function NdviChart({ claim }: { claim: EnrichedClaim }) {
         NDVI drop is a vegetation signal, not an automatic crop-loss %. Harvest also lowers NDVI;
         compare with prior year &amp; hilltop control.
       </p>
-    </SpotlightCard>
+    </div>
   );
 }

@@ -15,10 +15,9 @@ import {
 } from 'lucide-react';
 import { MapContainer, Polygon, CircleMarker, TileLayer, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { QRCodeSVG } from 'qrcode.react';
+import { RippleQrCode } from '../components/ui/beui-qr-code';
 import { useApp, type WitnessInvite } from '../context/AppContext';
 import type { SyntheticClaim } from '../data/syntheticSolapur';
-import { SpotlightCard } from '../components/ui/SpotlightCard';
 
 type TenureChoice = 'Owner' | 'Tenant (Verbal Lease)' | 'Sharecropper';
 
@@ -99,9 +98,9 @@ export function VolunteerIntake() {
   const [step, setStep] = useState<number>(1);
 
   // Step 1 state
-  const [farmerName, setFarmerName] = useState('Farmer M (Synthetic)');
-  const [village, setVillage] = useState('Vairagwadi (Synthetic)');
-  const [crop, setCrop] = useState('Soybean');
+  const [farmerName, setFarmerName] = useState('Kisanrao Mane (Demo)');
+  const [village, setVillage] = useState('Vairagwadi');
+  const [crop, setCrop] = useState('Soyabean');
   const [tenure, setTenure] = useState<TenureChoice>('Tenant (Verbal Lease)');
   const [assistedEntry, setAssistedEntry] = useState(true);
   const [consentChecked, setConsentChecked] = useState(false);
@@ -151,6 +150,7 @@ export function VolunteerIntake() {
       id: newId,
       claimantLabel: farmerName,
       maskedPhone: assistedEntry ? 'Assisted (No Phone)' : '+91 98XXX XX771',
+      gatNumber: 'Gat #115/B',
       village,
       taluka: 'Madha',
       district: 'Solapur',
@@ -203,7 +203,7 @@ export function VolunteerIntake() {
         expiresAt: expires,
         consumed: false,
         claimantLabel: farmerName,
-        volunteerName: 'Village Volunteer V. (Synthetic)',
+        volunteerName: 'Village Volunteer CSC (Demo)',
       },
       {
         id: `INV-${newId}-N2`,
@@ -214,7 +214,7 @@ export function VolunteerIntake() {
         expiresAt: expires,
         consumed: false,
         claimantLabel: farmerName,
-        volunteerName: 'Village Volunteer V. (Synthetic)',
+        volunteerName: 'Village Volunteer CSC (Demo)',
       },
       {
         id: `INV-${newId}-OFF`,
@@ -225,7 +225,7 @@ export function VolunteerIntake() {
         expiresAt: expires,
         consumed: false,
         claimantLabel: farmerName,
-        volunteerName: 'Village Volunteer V. (Synthetic)',
+        volunteerName: 'Village Volunteer CSC (Demo)',
       },
     ];
     registerInvites(newInvites);
@@ -272,7 +272,7 @@ export function VolunteerIntake() {
 
       {/* STEP 1: Consent & Farmer */}
       {step === 1 && (
-        <SpotlightCard className="p-6 space-y-5">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 space-y-5">
           <h2 className="font-display font-bold text-base text-[#0F172A]">
             Step 1: Farmer Details &amp; Explicit Consent
           </h2>
@@ -371,12 +371,12 @@ export function VolunteerIntake() {
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
-        </SpotlightCard>
+        </div>
       )}
 
       {/* STEP 2: Map Parcel */}
       {step === 2 && (
-        <SpotlightCard className="p-6 space-y-4">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-display font-bold text-base text-[#0F172A]">
@@ -510,12 +510,12 @@ export function VolunteerIntake() {
               <span>Run Satellite Scan</span>
             </button>
           </div>
-        </SpotlightCard>
+        </div>
       )}
 
       {/* STEP 3: Satellite Scan */}
       {step === 3 && (
-        <SpotlightCard className="p-6 space-y-5">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 space-y-5">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-[#0284C7]">
               <Radar className={`w-5 h-5 ${!scanDone ? 'animate-spin' : ''}`} />
@@ -574,12 +574,12 @@ export function VolunteerIntake() {
               </button>
             </div>
           )}
-        </SpotlightCard>
+        </div>
       )}
 
       {/* STEP 4: Witness Invites */}
       {step === 4 && (
-        <SpotlightCard className="p-6 space-y-5">
+        <div className="rounded-lg border border-slate-200 bg-white p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-display font-bold text-base text-[#0F172A] flex items-center gap-2">
@@ -604,8 +604,12 @@ export function VolunteerIntake() {
                 className="p-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex flex-col items-center text-center space-y-2.5"
               >
                 <div className="font-display font-bold text-xs text-[#0F172A]">{inv.label}</div>
-                <div className="p-2 rounded-lg bg-white border border-[#E2E8F0]">
-                  <QRCodeSVG value={`BIFROST-ATTEST:${inv.claimId}:${inv.code}`} size={92} />
+                <div className="p-1.5 rounded-xl bg-white border border-[#E2E8F0]">
+                  <RippleQrCode
+                    value={`${typeof window !== 'undefined' ? window.location.origin : ''}/attest/${inv.code}`}
+                    size={132}
+                    className="rounded-lg ring-0"
+                  />
                 </div>
                 <div className="font-mono text-base font-extrabold tracking-widest text-[#0284C7]">
                   {inv.code}
@@ -614,7 +618,7 @@ export function VolunteerIntake() {
                   type="button"
                   onClick={() => {
                     setActiveInviteCode(inv.code);
-                    setActiveRoute('attest');
+                    setActiveRoute('attest', { directInvite: true });
                   }}
                   className="w-full py-2 rounded-lg bg-[#0F172A] text-white text-[11px] font-semibold hover:bg-slate-800"
                 >
@@ -623,7 +627,7 @@ export function VolunteerIntake() {
               </div>
             ))}
           </div>
-        </SpotlightCard>
+        </div>
       )}
     </div>
   );

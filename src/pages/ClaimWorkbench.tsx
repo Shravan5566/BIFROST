@@ -4,14 +4,15 @@ import {
   ArrowRight,
   CheckCircle2,
   FileCheck2,
+  Lock,
   ShieldAlert,
   UserCheck,
   Users,
   X,
 } from 'lucide-react';
-import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react';
+import { QRCodeCanvas } from 'qrcode.react';
+import { RippleQrCode } from '../components/ui/beui-qr-code';
 import { useApp } from '../context/AppContext';
-import { SpotlightCard } from '../components/ui/SpotlightCard';
 import { BandBadge } from '../components/StatusBadge';
 import { ParcelMap } from '../components/ParcelMap';
 import { NdviChart } from '../components/NdviChart';
@@ -29,11 +30,14 @@ export function ClaimWorkbench() {
     setSelectedClaimId,
     setActiveRoute,
     setActiveInviteCode,
+    currentUser,
     invites,
     ledgers,
     appendLedgerEvent,
     recordOfficerDecision,
   } = useApp();
+
+  const canSubmitDecision = currentUser?.role === 'officer';
 
   const [previewOpen, setPreviewOpen] = useState(false);
   const [sealedPacketHash, setSealedPacketHash] = useState<string | null>(null);
@@ -42,6 +46,7 @@ export function ClaimWorkbench() {
   const [decisionReason, setDecisionReason] = useState('');
   const [decisionSaved, setDecisionSaved] = useState<string | null>(null);
   const [decisionError, setDecisionError] = useState<string | null>(null);
+  const [scanNotice, setScanNotice] = useState<string | null>(null);
   const qrCanvasWrapperRef = useRef<HTMLDivElement>(null);
 
   const chain = ledgers[selectedClaim.id] ?? [];
@@ -70,6 +75,7 @@ export function ClaimWorkbench() {
         sarWaterSharePct: selectedClaim.sarWaterSharePct,
       },
     });
+    setScanNotice(`Satellite pass (${selectedClaim.sarWaterSharePct}% water share) logged to SHA-256 ledger.`);
   };
 
   const handleGenerateSealedPacket = async () => {
@@ -92,6 +98,7 @@ export function ClaimWorkbench() {
 
   const handleRecordDecision = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canSubmitDecision) return;
     if (decisionReason.trim().length < 5) {
       setDecisionError('Written officer reason must be at least 5 characters.');
       return;
@@ -117,8 +124,9 @@ export function ClaimWorkbench() {
             />
           </div>
           <p className="mt-1 text-xs text-[#475569]">
-            {selectedClaim.village} • {selectedClaim.taluka}, {selectedClaim.district} •{' '}
-            {selectedClaim.crop} ({selectedClaim.areaHectares} ha) • {selectedClaim.tenureType}
+            {selectedClaim.village} ({selectedClaim.gatNumber}) • {selectedClaim.taluka},{' '}
+            {selectedClaim.district} • {selectedClaim.crop} ({selectedClaim.areaHectares} ha) •{' '}
+            {selectedClaim.tenureType}
           </p>
         </div>
 
@@ -145,7 +153,7 @@ export function ClaimWorkbench() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT COLUMN (7 cols): Geospatial Map + Multi-Season NDVI */}
         <div className="lg:col-span-7 space-y-6">
-          <SpotlightCard className="p-5 space-y-3">
+          <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="font-display font-bold text-sm text-[#0F172A]">
@@ -155,8 +163,8 @@ export function ClaimWorkbench() {
                   Sina River corridor • Sentinel-1 VV (-16 dB) &amp; Sentinel-2 L2A
                 </p>
               </div>
-              <span className="font-mono text-[11px] px-2.5 py-1 rounded-md bg-sky-50 border border-sky-200 text-[#0284C7] font-semibold">
-                Water on {latestPassDate} pass: {selectedClaim.sarWaterSharePct}%
+              <span className="font-mono text-[11px] px-2.5 py-1 rounded bg-sky-50 border border-sky-200 text-[#0284C7] font-semibold">
+                Share of parcel showing water on pass of {latestPassDate}: {selectedClaim.sarWaterSharePct}%
               </span>
             </div>
 
@@ -169,8 +177,15 @@ export function ClaimWorkbench() {
               onReRunAnalysis={handleReRunSatellite}
             />
 
+            {scanNotice && (
+              <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-[#059669] flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>{scanNotice}</span>
+              </div>
+            )}
+
             {selectedClaim.blockingFlags.includes('overlapping_parcel') && (
-              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-[#DC2626] flex items-center gap-2">
+              <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#DC2626] flex items-center gap-2">
                 <ShieldAlert className="w-4 h-4 shrink-0" />
                 <span>
                   <strong>Blocking Overlap Flag:</strong> {selectedClaim.overlapPct ?? 24}%
@@ -178,7 +193,7 @@ export function ClaimWorkbench() {
                 </span>
               </div>
             )}
-          </SpotlightCard>
+          </div>
 
           <NdviChart claim={selectedClaim} />
         </div>
@@ -189,7 +204,7 @@ export function ClaimWorkbench() {
           <ScoringPanel claim={selectedClaim} />
 
           {/* 2. Side-by-Side Witness Attestations Card */}
-          <SpotlightCard className="p-5 space-y-3">
+          <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="font-display font-bold text-sm text-[#0F172A] flex items-center gap-1.5">
                 <Users className="w-4 h-4 text-[#0284C7]" />
@@ -249,7 +264,7 @@ export function ClaimWorkbench() {
                         type="button"
                         onClick={() => {
                           setActiveInviteCode(pendingNeighbourInvite.code);
-                          setActiveRoute('attest');
+                          setActiveRoute('attest', { directInvite: true });
                         }}
                         className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0F172A] text-white text-[10px] font-semibold hover:bg-slate-800"
                       >
@@ -283,10 +298,10 @@ export function ClaimWorkbench() {
                 )}
               </div>
             </div>
-          </SpotlightCard>
+          </div>
 
           {/* 3. Dedicated Amber Uncertainties & Limitations Card */}
-          <SpotlightCard className="p-5 border-amber-200 bg-amber-50/40 space-y-2.5">
+          <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-5 space-y-2.5">
             <h2 className="font-display font-bold text-sm text-[#D97706] flex items-center gap-1.5">
               <AlertTriangle className="w-4 h-4" />
               <span>Uncertainties &amp; Limitations</span>
@@ -300,83 +315,108 @@ export function ClaimWorkbench() {
               <li>Boundary drawn by volunteer, not revenue survey</li>
               <li>Radar may miss water under tall canopy</li>
             </ul>
-          </SpotlightCard>
+          </div>
 
           {/* 4. Action & Officer Decision Card */}
-          <SpotlightCard className="p-5 space-y-4">
+          <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-4">
             <button
               type="button"
               onClick={handleGenerateSealedPacket}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bifrost-spectral-bar text-white text-xs font-bold shadow-sm hover:opacity-95 transition-opacity"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#059669] text-white text-xs font-bold hover:bg-emerald-700 transition-colors"
             >
               <FileCheck2 className="w-4 h-4" />
               <span>Generate Draft Claim Packet (PDF + QR)</span>
             </button>
 
-            <form
-              onSubmit={handleRecordDecision}
-              className="pt-3 border-t border-[#E2E8F0] space-y-3"
-            >
-              <div>
-                <h3 className="font-display font-bold text-sm text-[#0F172A]">
-                  Record Authorised Officer Decision
-                </h3>
-                <p className="text-[11px] text-[#475569]">
-                  The authorised officer decides outside the score. Written reason is mandatory and
-                  sealed into the SHA-256 ledger.
-                </p>
-              </div>
-
-              <select
-                value={decisionAction}
-                onChange={(e) => setDecisionAction(e.target.value as OfficerDecisionOption)}
-                className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold text-[#0F172A]"
+            {canSubmitDecision ? (
+              <form
+                onSubmit={handleRecordDecision}
+                className="pt-3 border-t border-[#E2E8F0] space-y-3"
               >
-                <option value="Approve for Further Action">Approve for Further Action</option>
-                <option value="Request Field Visit">Request Field Visit</option>
-                <option value="Hold for Clarification">Hold for Clarification</option>
-              </select>
-
-              <textarea
-                rows={2}
-                required
-                value={decisionReason}
-                onChange={(e) => setDecisionReason(e.target.value)}
-                placeholder="Mandatory written officer reason (e.g., SAR water + 2 witness statements verified)..."
-                className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] text-xs text-[#0F172A] placeholder:text-slate-400"
-              />
-
-              <button
-                type="submit"
-                className="w-full py-2 rounded-xl bg-[#0F172A] text-white text-xs font-semibold hover:bg-slate-800"
-              >
-                Record Officer Decision to SHA-256 Ledger
-              </button>
-
-              {decisionError && (
-                <div className="p-2 rounded-lg bg-red-50 border border-red-200 text-[11px] text-[#DC2626]">
-                  {decisionError}
+                <div>
+                  <h3 className="font-display font-bold text-sm text-[#0F172A]">
+                    Record Authorised Officer Decision
+                  </h3>
+                  <p className="text-[11px] text-[#475569]">
+                    The authorised officer decides outside the score. Written reason is mandatory
+                    and sealed into the SHA-256 ledger.
+                  </p>
                 </div>
-              )}
 
-              {selectedClaim.decisionOutcome && (
-                <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-[#0F172A] space-y-0.5">
-                  <div className="font-semibold text-[#059669] flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                    <span>Recorded Decision: {selectedClaim.decisionOutcome}</span>
+                <select
+                  value={decisionAction}
+                  onChange={(e) => setDecisionAction(e.target.value as OfficerDecisionOption)}
+                  className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold text-[#0F172A]"
+                >
+                  <option value="Approve for Further Action">Approve for Further Action</option>
+                  <option value="Request Field Visit">Request Field Visit</option>
+                  <option value="Hold for Clarification">Hold for Clarification</option>
+                </select>
+
+                <textarea
+                  rows={2}
+                  required
+                  value={decisionReason}
+                  onChange={(e) => setDecisionReason(e.target.value)}
+                  placeholder="Mandatory written officer reason (e.g., SAR water + 2 witness statements verified)..."
+                  className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] text-xs text-[#0F172A] placeholder:text-slate-400"
+                />
+
+                <button
+                  type="submit"
+                  className="w-full py-2 rounded-xl bg-[#0F172A] text-white text-xs font-semibold hover:bg-slate-800"
+                >
+                  Record Officer Decision to SHA-256 Ledger
+                </button>
+
+                {decisionError && (
+                  <div className="p-2 rounded-lg bg-red-50 border border-red-200 text-[11px] text-[#DC2626]">
+                    {decisionError}
                   </div>
-                  <p className="text-[11px] text-[#475569]">{selectedClaim.decisionReason}</p>
-                </div>
-              )}
+                )}
 
-              {decisionSaved && !selectedClaim.decisionOutcome && (
-                <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-[#059669] flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>{decisionSaved}</span>
+                {selectedClaim.decisionOutcome && (
+                  <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-[#0F172A] space-y-0.5">
+                    <div className="font-semibold text-[#059669] flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      <span>Recorded Decision: {selectedClaim.decisionOutcome}</span>
+                    </div>
+                    <p className="text-[11px] text-[#475569]">{selectedClaim.decisionReason}</p>
+                  </div>
+                )}
+
+                {decisionSaved && !selectedClaim.decisionOutcome && (
+                  <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-[#059669] flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>{decisionSaved}</span>
+                  </div>
+                )}
+              </form>
+            ) : (
+              <div className="pt-3 border-t border-[#E2E8F0] space-y-3">
+                <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
+                  <div className="flex items-center gap-1.5 font-display font-bold text-xs text-[#0F172A]">
+                    <Lock className="w-3.5 h-3.5 text-[#D97706]" />
+                    <span>Read-Only Decision View ({currentUser?.role ?? 'guest'})</span>
+                  </div>
+                  <p className="text-[11px] text-[#475569] leading-relaxed">
+                    Under FH-3 role separation, only a signed-in <strong>Authorised Officer</strong>{' '}
+                    may record or alter formal claim decisions.
+                  </p>
                 </div>
-              )}
-            </form>
-          </SpotlightCard>
+
+                {selectedClaim.decisionOutcome && (
+                  <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-[#0F172A] space-y-0.5">
+                    <div className="font-semibold text-[#059669] flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      <span>Recorded Decision: {selectedClaim.decisionOutcome}</span>
+                    </div>
+                    <p className="text-[11px] text-[#475569]">{selectedClaim.decisionReason}</p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -390,9 +430,8 @@ export function ClaimWorkbench() {
 
       {/* Sealed Draft Packet Preview Modal */}
       {previewOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white shadow-2xl overflow-hidden">
-            <div className="h-1 w-full bifrost-spectral-bar" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+          <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white shadow-xl overflow-hidden">
             <div className="p-5 border-b border-[#E2E8F0] flex items-center justify-between">
               <h2 className="font-display font-bold text-base text-[#0F172A]">
                 Sealed Draft Packet — {selectedClaim.id}
@@ -406,15 +445,11 @@ export function ClaimWorkbench() {
               </button>
             </div>
             <div className="p-5 flex flex-col items-center text-center space-y-3">
-              <div className="p-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]">
-                <QRCodeSVG
-                  value={JSON.stringify({
-                    claimId: selectedClaim.id,
-                    score: selectedClaim.scoreResult.score,
-                    band: selectedClaim.scoreResult.band,
-                    headHash,
-                  })}
-                  size={140}
+              <div className="p-2.5 rounded-xl border border-[#E2E8F0] bg-white">
+                <RippleQrCode
+                  value={`${typeof window !== 'undefined' ? window.location.origin : ''}/verify/${selectedClaim.id}`}
+                  size={168}
+                  className="rounded-lg ring-0"
                 />
               </div>
               <div className="text-xs text-[#0F172A] font-semibold">

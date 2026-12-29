@@ -28,6 +28,7 @@ export interface SyntheticClaim {
   id: string;
   claimantLabel: string;
   maskedPhone: string;
+  gatNumber: string;
   village: string;
   taluka: string;
   district: 'Solapur';
@@ -51,6 +52,186 @@ export interface SyntheticClaim {
   decisionReason?: string;
   decidedAt?: string;
 }
+
+export interface VillageSeasonNdviPoint {
+  period: string;
+  dateLabel: string;
+  y2023_24: number | null;
+  y2024_25: number | null;
+  y2025_26: number | null;
+  floodWindow?: boolean;
+  cloudNote?: string;
+}
+
+export interface RegionalVillageHistory {
+  id: string;
+  label: string;
+  hazard: 'Flood' | 'Agricultural Fire';
+  sensorSource: string;
+  windowStartLabel: string;
+  windowEndLabel: string;
+  windowLabel: string;
+  series: VillageSeasonNdviPoint[];
+}
+
+export const VILLAGE_MULTISEASON_HISTORY: RegionalVillageHistory[] = [
+  {
+    id: 'solapur-flood',
+    label: 'Sina Kolegaon, Solapur (MH Flood Sample)',
+    hazard: 'Flood',
+    sensorSource: 'Sentinel-2 L2A + Sentinel-1 SAR',
+    windowStartLabel: 'Sep 06',
+    windowEndLabel: 'Sep 24',
+    windowLabel: 'Flood Window: Sep 13–28, 2025',
+    series: [
+      { period: 'Jan', dateLabel: 'Jan', y2023_24: 0.39, y2024_25: 0.37, y2025_26: 0.38 },
+      { period: 'Feb', dateLabel: 'Feb', y2023_24: 0.34, y2024_25: 0.33, y2025_26: 0.32 },
+      { period: 'Mar', dateLabel: 'Mar', y2023_24: 0.27, y2024_25: 0.26, y2025_26: 0.25 },
+      { period: 'Apr', dateLabel: 'Apr', y2023_24: 0.23, y2024_25: 0.22, y2025_26: 0.23 },
+      { period: 'May', dateLabel: 'May', y2023_24: 0.25, y2024_25: 0.24, y2025_26: 0.24 },
+      { period: 'Jun', dateLabel: 'Jun', y2023_24: 0.41, y2024_25: 0.40, y2025_26: 0.42 },
+      { period: 'Jul', dateLabel: 'Jul', y2023_24: 0.55, y2024_25: 0.56, y2025_26: 0.57 },
+      {
+        period: 'Aug Early',
+        dateLabel: 'Aug 05',
+        y2023_24: 0.61,
+        y2024_25: 0.62,
+        y2025_26: null,
+        cloudNote: 'Monsoon cloud mask (null)',
+      },
+      {
+        period: 'Aug Late',
+        dateLabel: 'Aug 21',
+        y2023_24: 0.64,
+        y2024_25: 0.65,
+        y2025_26: null,
+        cloudNote: 'Monsoon cloud mask (null)',
+      },
+      {
+        period: 'Sep Pre',
+        dateLabel: 'Sep 06',
+        y2023_24: 0.64,
+        y2024_25: 0.63,
+        y2025_26: 0.66,
+        floodWindow: true,
+      },
+      {
+        period: 'Sep Flood',
+        dateLabel: 'Sep 24',
+        y2023_24: 0.61,
+        y2024_25: 0.60,
+        y2025_26: 0.34,
+        floodWindow: true,
+      },
+      { period: 'Oct', dateLabel: 'Oct 08', y2023_24: 0.54, y2024_25: 0.55, y2025_26: 0.31 },
+      { period: 'Nov', dateLabel: 'Nov', y2023_24: 0.46, y2024_25: 0.45, y2025_26: 0.28 },
+      { period: 'Dec', dateLabel: 'Dec', y2023_24: 0.41, y2024_25: 0.40, y2025_26: 0.27 },
+    ],
+  },
+  {
+    id: 'assam-flood',
+    label: 'Morigaon Floodplain, Assam (Sample)',
+    hazard: 'Flood',
+    sensorSource: 'Sentinel-2 L2A + Sentinel-1 SAR',
+    windowStartLabel: 'Jul',
+    windowEndLabel: 'Aug 05',
+    windowLabel: 'Brahmaputra Flood Window: Jul 12–Aug 04',
+    series: [
+      { period: 'Jan', dateLabel: 'Jan', y2023_24: 0.44, y2024_25: 0.43, y2025_26: 0.44 },
+      { period: 'Feb', dateLabel: 'Feb', y2023_24: 0.41, y2024_25: 0.40, y2025_26: 0.42 },
+      { period: 'Mar', dateLabel: 'Mar', y2023_24: 0.36, y2024_25: 0.35, y2025_26: 0.37 },
+      { period: 'Apr', dateLabel: 'Apr', y2023_24: 0.38, y2024_25: 0.39, y2025_26: 0.39 },
+      { period: 'May', dateLabel: 'May', y2023_24: 0.49, y2024_25: 0.50, y2025_26: 0.51 },
+      { period: 'Jun', dateLabel: 'Jun', y2023_24: 0.63, y2024_25: 0.64, y2025_26: 0.65 },
+      { period: 'Jul', dateLabel: 'Jul', y2023_24: 0.67, y2024_25: 0.68, y2025_26: 0.31, floodWindow: true },
+      {
+        period: 'Aug Early',
+        dateLabel: 'Aug 05',
+        y2023_24: 0.68,
+        y2024_25: 0.69,
+        y2025_26: null,
+        floodWindow: true,
+        cloudNote: 'Monsoon cloud mask (null)',
+      },
+      { period: 'Aug Late', dateLabel: 'Aug 21', y2023_24: 0.66, y2024_25: 0.67, y2025_26: 0.33 },
+      { period: 'Sep Pre', dateLabel: 'Sep 06', y2023_24: 0.63, y2024_25: 0.64, y2025_26: 0.36 },
+      { period: 'Sep Late', dateLabel: 'Sep 24', y2023_24: 0.58, y2024_25: 0.59, y2025_26: 0.39 },
+      { period: 'Oct', dateLabel: 'Oct 08', y2023_24: 0.53, y2024_25: 0.54, y2025_26: 0.41 },
+      { period: 'Nov', dateLabel: 'Nov', y2023_24: 0.47, y2024_25: 0.48, y2025_26: 0.42 },
+      { period: 'Dec', dateLabel: 'Dec', y2023_24: 0.45, y2024_25: 0.44, y2025_26: 0.43 },
+    ],
+  },
+  {
+    id: 'vidarbha-fire',
+    label: 'Yavatmal Cotton Belt, Vidarbha (Fire Sample)',
+    hazard: 'Agricultural Fire',
+    sensorSource: 'Sentinel-2 NBR/NDVI + NASA FIRMS',
+    windowStartLabel: 'Oct 08',
+    windowEndLabel: 'Nov',
+    windowLabel: 'NASA FIRMS Burn Window: Oct 14–Nov 06',
+    series: [
+      { period: 'Jan', dateLabel: 'Jan', y2023_24: 0.34, y2024_25: 0.33, y2025_26: 0.35 },
+      { period: 'Feb', dateLabel: 'Feb', y2023_24: 0.28, y2024_25: 0.29, y2025_26: 0.28 },
+      { period: 'Mar', dateLabel: 'Mar', y2023_24: 0.23, y2024_25: 0.24, y2025_26: 0.22 },
+      { period: 'Apr', dateLabel: 'Apr', y2023_24: 0.20, y2024_25: 0.21, y2025_26: 0.20 },
+      { period: 'May', dateLabel: 'May', y2023_24: 0.21, y2024_25: 0.22, y2025_26: 0.21 },
+      { period: 'Jun', dateLabel: 'Jun', y2023_24: 0.36, y2024_25: 0.35, y2025_26: 0.37 },
+      { period: 'Jul', dateLabel: 'Jul', y2023_24: 0.52, y2024_25: 0.53, y2025_26: 0.54 },
+      { period: 'Aug Early', dateLabel: 'Aug 05', y2023_24: 0.60, y2024_25: 0.61, y2025_26: null },
+      { period: 'Aug Late', dateLabel: 'Aug 21', y2023_24: 0.63, y2024_25: 0.64, y2025_26: 0.63 },
+      { period: 'Sep Pre', dateLabel: 'Sep 06', y2023_24: 0.64, y2024_25: 0.65, y2025_26: 0.64 },
+      { period: 'Sep Late', dateLabel: 'Sep 24', y2023_24: 0.62, y2024_25: 0.61, y2025_26: 0.62 },
+      { period: 'Oct', dateLabel: 'Oct 08', y2023_24: 0.57, y2024_25: 0.58, y2025_26: 0.56, floodWindow: true },
+      { period: 'Nov', dateLabel: 'Nov', y2023_24: 0.49, y2024_25: 0.50, y2025_26: 0.24, floodWindow: true },
+      { period: 'Dec', dateLabel: 'Dec', y2023_24: 0.38, y2024_25: 0.39, y2025_26: 0.22 },
+    ],
+  },
+];
+
+export const VILLAGE_MULTISEASON_NDVI: VillageSeasonNdviPoint[] =
+  VILLAGE_MULTISEASON_HISTORY[0].series;
+
+export const BASELINE_BENCHMARK_LABEL = 'Synthetic Pilot Benchmark — Manual Paperwork vs. BIFROST';
+
+export interface BaselineMetricRow {
+  id: string;
+  metric: string;
+  manualBaseline: string;
+  bifrostAssisted: string;
+  manualBarPct?: number;
+  bifrostBarPct?: number;
+}
+
+export const BASELINE_COMPARISON: BaselineMetricRow[] = [
+  {
+    id: 'prep-time',
+    metric: 'Median Claim Preparation Time',
+    manualBaseline: '14–21 days (manual paper & field chase)',
+    bifrostAssisted: '~18 minutes (guided satellite + witness assembly)',
+    manualBarPct: 92,
+    bifrostBarPct: 12,
+  },
+  {
+    id: 'completeness',
+    metric: 'Average Evidence Completeness',
+    manualBaseline: '42% (paper-only; tenant claims routinely stalled)',
+    bifrostAssisted: '84% (multi-source satellite + witness convergence)',
+    manualBarPct: 42,
+    bifrostBarPct: 84,
+  },
+  {
+    id: 'dropoff',
+    metric: 'Undocumented Tenant Handling',
+    manualBaseline: 'Stalled or rejected for missing papers',
+    bifrostAssisted: '0% Auto-Rejected (routed to Field-Help Queue)',
+  },
+  {
+    id: 'auditability',
+    metric: 'Post-Submission Tamper Auditability',
+    manualBaseline: 'None (editable registers)',
+    bifrostAssisted: '100% SHA-256 Hash-Chained + QR Verifiable',
+  },
+];
 
 const DEFAULT_FLOOD_WINDOW_NDVI = (
   pre: number,
@@ -81,12 +262,13 @@ const DEFAULT_FLOOD_WINDOW_NDVI = (
 export const SYNTHETIC_SOLAPUR_CLAIMS: SyntheticClaim[] = [
   {
     id: 'CLM-014',
-    claimantLabel: 'Farmer A (Synthetic)',
+    claimantLabel: 'Meera Jadhav (Demo)',
     maskedPhone: '+91 98XXX XX104',
-    village: 'Vairagwadi (Synthetic)',
+    gatNumber: 'Gat #112/A',
+    village: 'Vairagwadi',
     taluka: 'Madha',
     district: 'Solapur',
-    crop: 'Soybean',
+    crop: 'Soyabean',
     tenureType: 'Registered 7/12',
     areaHectares: 1.12,
     waitingDays: 2,
@@ -117,33 +299,34 @@ export const SYNTHETIC_SOLAPUR_CLAIMS: SyntheticClaim[] = [
       {
         id: 'ATT-014-O',
         role: 'officer',
-        name: 'Talathi Officer S. (Synthetic)',
+        name: 'Talathi Santosh Salunkhe (Demo)',
         maskedPhone: '+91 94XXX XX801',
         timestamp: '2025-09-26T10:15:00Z',
         status: 'verified',
-        note: 'Standing water & lodged soybean verified along Sina bank.',
+        note: 'Gat #112/A: standing Sina backwater and lodged Soyabean verified along eastern bund.',
       },
       {
         id: 'ATT-014-N1',
         role: 'neighbour',
-        name: 'Neighbour Plot 13 (Synthetic)',
+        name: 'Pandurang Shinde (Demo)',
         maskedPhone: '+91 97XXX XX412',
         timestamp: '2025-09-26T11:40:00Z',
         status: 'verified',
-        note: 'Confirmed cultivation since June 2025.',
+        note: 'Confirmed Kharif Soyabean sown in June; bund breached on 22 Sep.',
       },
     ],
     fieldSummary:
-      'Complete dossier: 1.12 ha soybean plot with 81% Sentinel-1 SAR inundation on Sep 24 pass and full attestations.',
+      'Gat #112/A • Complete dossier: 1.12 ha Soyabean plot with 81% Sentinel-1 SAR inundation on Sep 24 pass and full attestations.',
   },
   {
     id: 'CLM-009',
-    claimantLabel: 'Farmer B (Synthetic)',
+    claimantLabel: 'Suresh Patil (Demo)',
     maskedPhone: '+91 97XXX XX209',
-    village: 'Sina Kolegaon (Synthetic)',
+    gatNumber: 'Gat #114/B',
+    village: 'Sina Kolegaon',
     taluka: 'Mohol',
     district: 'Solapur',
-    crop: 'Tur (Pigeon Pea)',
+    crop: 'Tur / Pigeon Pea',
     tenureType: 'Written Lease',
     areaHectares: 1.17,
     waitingDays: 3,
@@ -174,33 +357,34 @@ export const SYNTHETIC_SOLAPUR_CLAIMS: SyntheticClaim[] = [
       {
         id: 'ATT-009-O',
         role: 'officer',
-        name: 'Circle Inspector R. (Synthetic)',
+        name: 'Circle Officer Prakash Kulkarni (Demo)',
         maskedPhone: '+91 94XXX XX805',
         timestamp: '2025-10-01T09:20:00Z',
         status: 'verified',
-        note: 'Tenant cultivator verified on site; formal lease paper not uploaded yet.',
+        note: 'Gat #114/B: verbal tenant cultivator verified on site; formal lease document pending upload.',
       },
       {
         id: 'ATT-009-N1',
         role: 'neighbour',
-        name: 'Neighbour Plot 08 (Synthetic)',
+        name: 'Bhausaheb Nimbalkar (Demo)',
         maskedPhone: '+91 98XXX XX311',
         timestamp: '2025-10-01T14:05:00Z',
         status: 'verified',
-        note: 'Confirmed Kharif Tur cultivation before flood.',
+        note: 'Standing Sina backwater ~2.5 ft over eastern bund for 4 days after 18 Sep release; Tur crop damaged.',
       },
     ],
     fieldSummary:
-      'Flagship tenant parcel (1.17 ha, Sina Kolegaon) missing formal lease paper. 68.1% Sentinel-1 SAR water on pass of 2025-09-30; 2 August optical dates cloud-masked; Neighbour #2 pending (code 482916).',
+      'Gat #114/B • Flagship tenant parcel (1.17 ha, Sina Kolegaon) missing formal lease paper. 68.1% Sentinel-1 SAR water on pass of 2025-09-30; 2 August optical dates cloud-masked; Neighbour #2 pending (code 482916).',
   },
   {
     id: 'CLM-031',
-    claimantLabel: 'Farmer C (Synthetic)',
+    claimantLabel: 'Ananda Shinde (Demo)',
     maskedPhone: '+91 99XXX XX331',
-    village: 'Takali Sina (Synthetic)',
+    gatNumber: 'Gat #88/C',
+    village: 'Kurduwadi',
     taluka: 'Madha',
     district: 'Solapur',
-    crop: 'Maize',
+    crop: 'Jowar',
     tenureType: 'Shared Cultivation',
     areaHectares: 0.96,
     waitingDays: 4,
@@ -231,24 +415,25 @@ export const SYNTHETIC_SOLAPUR_CLAIMS: SyntheticClaim[] = [
       {
         id: 'ATT-031-N1',
         role: 'neighbour',
-        name: 'Neighbour Plot 30 (Synthetic)',
+        name: 'Ganesh Bhosale (Demo)',
         maskedPhone: '+91 96XXX XX774',
         timestamp: '2025-09-28T08:45:00Z',
         status: 'verified',
-        note: 'First neighbour signed; 2nd neighbour witness pending.',
+        note: 'Gat #88/C: flood drainage cut across lower furrow after 21 Sep rainfall.',
       },
     ],
     fieldSummary:
-      '60% Needs More Evidence: missing 2nd neighbour attestation, officer sign-off pending, and August cloud gap.',
+      'Gat #88/C • 60% Needs More Evidence: missing 2nd neighbour attestation, officer sign-off pending, and August cloud gap.',
   },
   {
     id: 'CLM-022',
-    claimantLabel: 'Farmer D (Synthetic)',
+    claimantLabel: 'Vitthal More (Demo)',
     maskedPhone: '+91 95XXX XX422',
-    village: 'Nimgaon (Synthetic)',
-    taluka: 'Madha',
+    gatNumber: 'Gat #203/B',
+    village: 'Pakani',
+    taluka: 'Mohol',
     district: 'Solapur',
-    crop: 'Bajra & Pulses',
+    crop: 'Tur / Pigeon Pea',
     tenureType: 'Verbal Lease',
     areaHectares: 0.65,
     waitingDays: 6,
@@ -277,13 +462,14 @@ export const SYNTHETIC_SOLAPUR_CLAIMS: SyntheticClaim[] = [
     blockingFlags: [],
     attestations: [],
     fieldSummary:
-      '30% Needs Field Help: verbal-lease tenant with no drawn boundary, waiting 6 days for field intake assistance.',
+      'Gat #203/B • 30% Needs Field Help: verbal-lease sharecropper waiting 6 days with no drawn parcel boundary.',
   },
   {
     id: 'CLM-040',
-    claimantLabel: 'Farmer E (Synthetic)',
+    claimantLabel: 'Mahadev Kulkarni (Demo)',
     maskedPhone: '+91 98XXX XX540',
-    village: 'Vairagwadi (Synthetic)',
+    gatNumber: 'Gat #112/C',
+    village: 'Vairagwadi',
     taluka: 'Madha',
     district: 'Solapur',
     crop: 'Sugarcane',
@@ -324,24 +510,25 @@ export const SYNTHETIC_SOLAPUR_CLAIMS: SyntheticClaim[] = [
       {
         id: 'ATT-040-O',
         role: 'officer',
-        name: 'Talathi Officer S. (Synthetic)',
+        name: 'Talathi Santosh Salunkhe (Demo)',
         maskedPhone: '+91 94XXX XX801',
         timestamp: '2025-09-27T16:10:00Z',
         status: 'verified',
-        note: '24% geometric overlap detected with adjacent parcel CLM-014; held for boundary reconciliation.',
+        note: 'Gat #112/C: 24% boundary overlap with Gat #112/A (CLM-014); held for joint survey check.',
       },
     ],
     fieldSummary:
-      'Blocking Overlap Flag: 24% geometric overlap with adjacent parcel prevents auto-promotion to Ready.',
+      'Gat #112/C • Blocking Overlap Flag: 24% geometric overlap with adjacent parcel prevents auto-promotion to Ready.',
   },
   {
     id: 'CLM-044',
-    claimantLabel: 'Farmer F (Synthetic)',
+    claimantLabel: 'Dattatray Kale (Demo)',
     maskedPhone: '+91 93XXX XX644',
-    village: 'Uplai Ridge (Synthetic)',
+    gatNumber: 'Gat #41/A',
+    village: 'Uplai Ridge',
     taluka: 'Mohol',
     district: 'Solapur',
-    crop: 'Sorghum (Jowar)',
+    crop: 'Jowar',
     tenureType: 'Registered 7/12',
     areaHectares: 1.20,
     waitingDays: 1,
@@ -372,25 +559,26 @@ export const SYNTHETIC_SOLAPUR_CLAIMS: SyntheticClaim[] = [
       {
         id: 'ATT-044-O',
         role: 'officer',
-        name: 'Circle Inspector R. (Synthetic)',
+        name: 'Circle Officer Prakash Kulkarni (Demo)',
         maskedPhone: '+91 94XXX XX805',
         timestamp: '2025-09-28T11:00:00Z',
         status: 'verified',
-        note: 'Control hilltop parcel: 0% SAR floodwater and stable NDVI baseline.',
+        note: 'Gat #41/A (upland ridge): zero inundation and healthy dryland Jowar stand.',
       },
     ],
     fieldSummary:
-      'Control Hilltop Parcel: 0% SAR floodwater and stable NDVI (0.60 -> 0.59) — proves zero false-positive flood detection.',
+      'Gat #41/A • Negative Control Parcel: 0.0% SAR floodwater and stable NDVI (0.60 -> 0.59).',
     isControlParcel: true,
   },
   {
     id: 'CLM-018',
-    claimantLabel: 'Farmer G (Synthetic)',
+    claimantLabel: 'Savita Pawar (Demo)',
     maskedPhone: '+91 98XXX XX718',
-    village: 'Kolegaon (Synthetic)',
+    gatNumber: 'Gat #119/A',
+    village: 'Sina Kolegaon',
     taluka: 'Mohol',
     district: 'Solapur',
-    crop: 'Soybean',
+    crop: 'Soyabean',
     tenureType: 'Registered 7/12',
     areaHectares: 0.91,
     waitingDays: 2,
@@ -421,24 +609,25 @@ export const SYNTHETIC_SOLAPUR_CLAIMS: SyntheticClaim[] = [
       {
         id: 'ATT-018-O',
         role: 'officer',
-        name: 'Talathi Officer S. (Synthetic)',
+        name: 'Talathi Santosh Salunkhe (Demo)',
         maskedPhone: '+91 94XXX XX801',
         timestamp: '2025-09-26T15:30:00Z',
         status: 'verified',
-        note: 'Floodwater siltation observed across 77% of parcel.',
+        note: 'Gat #119/A: silt deposition verified across lower riverside terrace.',
       },
     ],
     fieldSummary:
-      'Ready for review (90%): strong SAR inundation and verified 7/12 record; neighbour attestation optional.',
+      'Gat #119/A • 90% Ready for Review: strong SAR inundation and verified 7/12 record; neighbour attestation optional.',
   },
   {
     id: 'CLM-027',
-    claimantLabel: 'Farmer H (Synthetic)',
+    claimantLabel: 'Haribhau Mali (Demo)',
     maskedPhone: '+91 97XXX XX827',
-    village: 'Takali Sina (Synthetic)',
-    taluka: 'Madha',
+    gatNumber: 'Gat #76/B',
+    village: 'Mandrup',
+    taluka: 'South Solapur',
     district: 'Solapur',
-    crop: 'Onion',
+    crop: 'Sugarcane',
     tenureType: 'Written Lease',
     areaHectares: 0.72,
     waitingDays: 4,
@@ -467,16 +656,17 @@ export const SYNTHETIC_SOLAPUR_CLAIMS: SyntheticClaim[] = [
     blockingFlags: [],
     attestations: [],
     fieldSummary:
-      'Needs More Evidence (73%): awaiting officer site attestation and written lease stamp verification.',
+      'Gat #76/B • 73% Needs More Evidence: awaiting officer site attestation and written lease verification.',
   },
   {
     id: 'CLM-035',
-    claimantLabel: 'Farmer I (Synthetic)',
+    claimantLabel: 'Laxman Chavan (Demo)',
     maskedPhone: '+91 96XXX XX935',
-    village: 'Nimgaon (Synthetic)',
-    taluka: 'Madha',
+    gatNumber: 'Gat #151/A',
+    village: 'Pakani',
+    taluka: 'Mohol',
     district: 'Solapur',
-    crop: 'Cotton',
+    crop: 'Soyabean',
     tenureType: 'Shared Cultivation',
     areaHectares: 1.30,
     waitingDays: 5,
@@ -507,24 +697,25 @@ export const SYNTHETIC_SOLAPUR_CLAIMS: SyntheticClaim[] = [
       {
         id: 'ATT-035-O',
         role: 'officer',
-        name: 'Talathi Officer S. (Synthetic)',
+        name: 'Talathi Santosh Salunkhe (Demo)',
         maskedPhone: '+91 94XXX XX801',
         timestamp: '2025-09-28T13:15:00Z',
         status: 'contradiction',
-        note: 'Co-cultivator share ratio disputed between two witness statements.',
+        note: 'Gat #151/A: sharecropper split ratio differs between two witness statements; held for verification.',
       },
     ],
     fieldSummary:
-      'Blocked by contradicting attestations on co-cultivator share; requires officer mediation.',
+      'Gat #151/A • Held due to contradicting witness statements on co-cultivator share.',
   },
   {
     id: 'CLM-011',
-    claimantLabel: 'Farmer J (Synthetic)',
+    claimantLabel: 'Sunita Deshmukh (Demo)',
     maskedPhone: '+91 98XXX XX111',
-    village: 'Vairagwadi (Synthetic)',
+    gatNumber: 'Gat #109/D',
+    village: 'Kurduwadi',
     taluka: 'Madha',
     district: 'Solapur',
-    crop: 'Soybean',
+    crop: 'Soyabean',
     tenureType: 'Registered 7/12',
     areaHectares: 0.88,
     waitingDays: 1,
@@ -555,24 +746,25 @@ export const SYNTHETIC_SOLAPUR_CLAIMS: SyntheticClaim[] = [
       {
         id: 'ATT-011-O',
         role: 'officer',
-        name: 'Talathi Officer S. (Synthetic)',
+        name: 'Talathi Santosh Salunkhe (Demo)',
         maskedPhone: '+91 94XXX XX801',
         timestamp: '2025-09-26T12:00:00Z',
         status: 'verified',
-        note: 'Complete floodwater immersion verified.',
+        note: 'Gat #109/D: complete floodwater immersion along outer Sina bend verified.',
       },
     ],
     fieldSummary:
-      '100% Ready: 83% SAR water share along Sina bend with full documentation.',
+      'Gat #109/D • 100% Ready: 83% SAR water share along Sina bend with complete witnesses and 7/12 record.',
   },
   {
     id: 'CLM-029',
-    claimantLabel: 'Farmer K (Synthetic)',
+    claimantLabel: 'Tukaram Gaikwad (Demo)',
     maskedPhone: '+91 94XXX XX229',
-    village: 'Kolegaon (Synthetic)',
+    gatNumber: 'Gat #121/B',
+    village: 'Sina Kolegaon',
     taluka: 'Mohol',
     district: 'Solapur',
-    crop: 'Groundnut',
+    crop: 'Tur / Pigeon Pea',
     tenureType: 'Verbal Lease',
     areaHectares: 0.54,
     waitingDays: 7,
@@ -601,16 +793,17 @@ export const SYNTHETIC_SOLAPUR_CLAIMS: SyntheticClaim[] = [
     blockingFlags: [],
     attestations: [],
     fieldSummary:
-      '25% Needs Field Help: verbal-lease farmer waiting 7 days; requires mobile GPS boundary walk.',
+      'Gat #121/B • 25% Needs Field Help: verbal-lease farmer waiting 7 days for mobile GPS boundary walk.',
   },
   {
     id: 'CLM-041',
-    claimantLabel: 'Farmer L (Synthetic)',
+    claimantLabel: 'Prabhakar Sawant (Demo)',
     maskedPhone: '+91 97XXX XX441',
-    village: 'Takali Sina (Synthetic)',
-    taluka: 'Madha',
+    gatNumber: 'Gat #94/A',
+    village: 'Mandrup',
+    taluka: 'South Solapur',
     district: 'Solapur',
-    crop: 'Tur (Pigeon Pea)',
+    crop: 'Jowar',
     tenureType: 'Written Lease',
     areaHectares: 1.02,
     waitingDays: 3,
@@ -639,6 +832,6 @@ export const SYNTHETIC_SOLAPUR_CLAIMS: SyntheticClaim[] = [
     blockingFlags: [],
     attestations: [],
     fieldSummary:
-      '70% Needs More Evidence: partial drainage observed; officer and neighbour attestations pending.',
+      'Gat #94/A • 70% Needs More Evidence: partial drainage observed; officer and neighbour attestations pending.',
   },
 ];

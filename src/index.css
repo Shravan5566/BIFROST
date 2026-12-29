@@ -13,7 +13,6 @@
   --bifrost-amber: #D97706;
   --bifrost-crimson: #DC2626;
   --bifrost-spectral: linear-gradient(135deg, #059669 0%, #0284C7 52%, #F59E0B 100%);
-  font-size: 16px;
 }
 
 @layer base {
@@ -61,4 +60,12 @@
   mask-composite: exclude;
   pointer-events: none;
   z-index: -1;
+}
+
+.sar-radar-tiles {
+  filter: grayscale(100%) contrast(1.48) brightness(0.74);
+}
+
+.bhuvan-lulc-tiles {
+  filter: saturate(1.28) contrast(1.06);
 }
