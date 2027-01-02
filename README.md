@@ -41,7 +41,7 @@
 
 <div align="center">
   <a href="https://www.youtube.com/watch?v=7hwWyZ2Epxk">
-    <img src="https://img.youtube.com/vi/7hwWyZ2Epxk/hqdefault.jpg" alt="Watch the BIFROST Demo Video on YouTube" width="600" />
+    <img src="https://img.youtube.com/vi/7hwWyZ2Epxk/maxresdefault.jpg?v=2" alt="Watch the BIFROST Demo Video on YouTube" width="680" />
   </a>
   <br />
   <sub>Click thumbnail or <a href="https://www.youtube.com/watch?v=7hwWyZ2Epxk"><strong>watch the full walkthrough on YouTube →</strong></a></sub>
